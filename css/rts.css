@@ -280,6 +280,11 @@ mark.rt-val[role=button]:focus-visible { outline: 2px solid var(--color-focus); 
 .rt-toc-a:hover { background: var(--color-hover); }
 .rt-toc-a b { flex: none; min-width: 48px; font-family: var(--font-outlier); font-weight: 500; color: var(--color-ink); font-variant-numeric: tabular-nums; } .rt-toc-a span { flex: 1; } .rt-toc-a small { color: var(--color-muted); font-size: var(--text-xs); white-space: nowrap; }
 .rt-libtools { margin-top: var(--space-sm); }
+.rt-synch { margin-top: var(--space-lg); }
+.rt-syncseg { margin-top: var(--space-sm); max-width: 640px; }
+.rt-syncseg:empty { display: none; }
+.rt-syncinfo { margin: var(--space-xs) 0 0; font-size: var(--text-sm); color: var(--color-ink-2); }
+.rt-syncinfo:empty { display: none; }
 
 /* ---------------------------------------------------------------- panel geser bawah */
 .rt-lock, .rt-lock body { overflow: clip; }
