@@ -1,6 +1,10 @@
 // Kerangka YMD-RTS: satu halaman pembaca RTS, bahasa Indonesia/Inggris, tema terang/gelap/otomatis, gaya tampilan (Stone & Ink / Raven & Poppy),
 // pemasangan offline (service worker). Isi halaman dari js/rts_ui.js; tab aktif ada di hash (#/cari, #/param, #/simpan, #/pustaka).
 import { mountRts } from "./rts_ui.js"
+import { mountPalette, paletteTrigger } from "./cmdk.js"
+import { ico } from "./icons.js"
+import { listDocs, fileIds, getFile } from "./rts_store.js"
+import { openPdf } from "./rts_viewer.js"
 const $ = (s) => document.querySelector(s)
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e }
 const store = {
@@ -17,6 +21,12 @@ const SHELL = {
   themeTip: { id: "Tema: otomatis / terang / gelap", en: "Theme: auto / light / dark" },
   skinTip: { id: "Gaya tampilan: Stone & Ink / Raven & Poppy", en: "Style: Stone & Ink / Raven & Poppy" }, skinNow: { id: "Gaya tampilan: ", en: "Style: " },
   fail: { id: "Gagal memuat", en: "Could not load" },
+  cmd: { id: "Cari…", en: "Search…" }, cmdAria: { id: "Palet perintah: lompat ke tab, dokumen & aksi", en: "Command palette: jump to tabs, documents & actions" },
+  cmdPh: { id: "Cari tab, dokumen RTS, aksi…", en: "Search tabs, RTS documents, actions…" }, cmdEmpty: { id: "Tidak ada yang cocok", en: "No matches" },
+  gTabs: { id: "Tab", en: "Tabs" }, gDocs: { id: "Dokumen RTS", en: "RTS documents" }, gAct: { id: "Aksi", en: "Actions" }, gRecent: { id: "Terakhir dipakai", en: "Recently used" }, gAsk: { id: "Cari", en: "Search" },
+  kNav: { id: "pilih", en: "move" }, kOpen: { id: "buka", en: "open" }, kClose: { id: "tutup", en: "close" }, now: { id: "aktif", en: "current" },
+  aTheme: { id: "Tema", en: "Theme" }, aSkin: { id: "Gaya tampilan", en: "Style" }, aLang: { id: "Bahasa", en: "Language" }, aPrint: { id: "Cetak halaman ini", en: "Print this page" },
+  tAuto: { id: "otomatis", en: "auto" }, tLight: { id: "terang", en: "light" }, tDark: { id: "gelap", en: "dark" }, rtsAsk: { id: "Cari di RTS", en: "Search RTS" },
 }
 const S = (k) => SHELL[k][lang]
 
@@ -49,6 +59,7 @@ function draw() {
   applyTheme()
   $("#btnLang").textContent = lang === "id" ? "ID" : "EN"
   $("#sub").textContent = S("sub")
+  const ct = $(".cmd-trig"); if (ct) { ct.querySelector("span").textContent = S("cmd"); ct.setAttribute("aria-label", S("cmdAria")) }
   document.documentElement.lang = lang
   document.title = `${S("title")} · YMD-RTS`
   const app = $("#app"); app.textContent = ""
@@ -62,6 +73,35 @@ $("#btnTheme").onclick = () => { theme = { auto: "light", light: "dark", dark: "
 $("#btnSkin").onclick = () => { skin = skin === "stone" ? "poppy" : "stone"; store.set("ymdrts.skin", skin); applyTheme(); toast(S("skinNow") + SKIN_NAME[skin]) }
 // tab diganti lewat history.replaceState (tanpa hashchange); hashchange = tautan / tombol kembali → gambar ulang pada tab itu
 addEventListener("hashchange", draw)
+
+// ---------------------------------------------------------------- palet perintah (⌘K / Ctrl+K atau tombol cari di kepala)
+const SKEY = "ymdrts.state.v1"
+const go = (h) => { if (location.hash === h) draw(); else location.hash = h }
+const setSt = (patch) => { try { const o = JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; Object.assign(o, patch); localStorage.setItem(SKEY, JSON.stringify(o)) } catch (e) { /* tanpa penyimpanan */ } }
+let RDOCS = []
+async function loadDocs() {
+  const [docs, files] = await Promise.all([listDocs(), fileIds()])
+  RDOCS = docs.map((d) => ({ id: d.id, docNo: d.docNo || d.fileName || "RTS", title: d.title || "", fileName: d.fileName || "", file: files.has(d.id) && d.type === "pdf" })).sort((a, b) => a.docNo.localeCompare(b.docNo))
+}
+async function openDoc(d) {
+  if (d.file) { const f = await getFile(d.id).catch(() => null); if (f) return openPdf({ blob: f.blob, name: f.name || d.fileName, type: f.type || "application/pdf", title: `${d.docNo}${d.title ? " · " + d.title : ""}`, page: 1 }) }
+  setSt({ doc: d.id, tab: "cari" }); go("#/cari")
+}
+function cmdItems(q) {
+  const out = []
+  ;[["cari", "search", "Cari pasal", "Search clauses"], ["param", "list", "Parameter kunci", "Key parameters"], ["simpan", "mark", "Pasal tersimpan", "Saved clauses"], ["pustaka", "book", "Pustaka dokumen", "Document library"]]
+    .forEach(([id, ic, li, le]) => out.push({ id: "tab:" + id, group: S("gTabs"), label: lang === "en" ? le : li, icon: ico(ic), keys: id === "pustaka" ? "impor import sinkron sync ekspor export zip" : id, run: () => go("#/" + id) }))
+  RDOCS.forEach((d) => out.push({ id: "doc:" + d.id, group: S("gDocs"), label: `${d.docNo}${d.title ? " · " + d.title : ""}`, hint: d.file ? "PDF" : "", icon: ico("book"), keys: `${d.fileName} dokumen document`, run: () => openDoc(d) }))
+  ;[["auto", "tAuto"], ["light", "tLight"], ["dark", "tDark"]].forEach(([k, n]) => out.push({ id: "t:" + k, group: S("gAct"), label: `${S("aTheme")}: ${S(n)}`, hint: theme === k ? S("now") : "", icon: ico("spark"), keys: "theme tema mode", run: () => { theme = k; store.set("ymdrts.theme", theme); applyTheme() } }))
+  Object.entries(SKIN_NAME).forEach(([k, n]) => out.push({ id: "s:" + k, group: S("gAct"), label: `${S("aSkin")}: ${n}`, hint: skin === k ? S("now") : "", icon: ico("edit"), keys: "skin gaya style warna color", run: () => { skin = k; store.set("ymdrts.skin", skin); applyTheme() } }))
+  ;[["id", "Bahasa Indonesia"], ["en", "English"]].forEach(([k, n]) => out.push({ id: "l:" + k, group: S("gAct"), label: `${S("aLang")}: ${n}`, hint: lang === k ? S("now") : "", icon: ico("info"), keys: "language bahasa", run: () => { lang = k; store.set("ymdrts.lang", lang); draw() } }))
+  out.push({ id: "a:print", group: S("gAct"), label: S("aPrint"), icon: ico("print"), keys: "print cetak pdf laporan report", run: () => setTimeout(() => print(), 60) })
+  if (q) out.push({ id: "", group: S("gAsk"), label: `${S("rtsAsk")}: “${q}”`, icon: ico("search"), always: true, run: () => { setSt({ q, tab: "cari" }); go("#/cari") } })
+  return out
+}
+const cmdBtn = paletteTrigger(S("cmd"), S("cmdAria"))
+$(".tools").prepend(cmdBtn)
+mountPalette({ trigger: cmdBtn, items: cmdItems, recentKey: "ymdrts.cmd.recent", onOpen: loadDocs, labels: () => ({ ph: S("cmdPh"), empty: S("cmdEmpty"), nav: S("kNav"), open: S("kOpen"), close: S("kClose"), recent: S("gRecent") }) })
 const setHH = () => document.documentElement.style.setProperty("--hh", ($(".top") ? $(".top").offsetHeight : 64) + "px")
 if (self.ResizeObserver) new ResizeObserver(setHH).observe($(".top")); else addEventListener("resize", setHH)
 setHH()
