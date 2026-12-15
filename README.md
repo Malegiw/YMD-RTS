@@ -13,7 +13,7 @@ App ini berdiri sendiri, terpisah dari kalkulator **YMD-CAL**. Mesin pencarinya 
 | **Cari** | Tanya bebas dalam bahasa Indonesia atau Inggris (sinonim ID ↔ EN). Hasil menunjuk ke dokumen, pasal, dan halaman. Jawaban singkat di atas, saringan disiplin dan jenis dokumen, kelompok per dokumen. Ketuk nilai bergaris bawah (mis. 28 MPa) untuk menetapkannya sebagai nilai RTS sebuah parameter. |
 | **Parameter** | 31 parameter kunci (mutu beton, selimut, tanah, baja, angin, gempa, dan lain-lain) dengan usulan nilai otomatis dari dokumen. Nilai yang ditetapkan disematkan beserta sumbernya. |
 | **Tersimpan** | Pasal penting yang disimpan dari panel pasal ("Simpan pasal"). Tiap pasal bisa diberi catatan, diurutkan, disalin dengan referensi, dan dibuka kembali. Data proyek (nama, klien, nomor dokumen, revisi, disiapkan, diperiksa) dipakai di kepala laporan. |
-| **Pustaka** | Impor dokumen RTS sekaligus banyak: **PDF, DOCX, XLSX, TXT**, folder yang di-zip, atau paket **.zip/.json** dari perangkat lain. Atur disiplin, jenis, dan revisi; ekspor pustaka lengkap untuk dipindah ke perangkat lain. |
+| **Pustaka** | Impor dokumen RTS sekaligus banyak: **PDF, DOCX, XLSX, TXT**, folder yang di-zip, atau paket **.zip/.json** dari perangkat lain. Atur disiplin, jenis, dan revisi; sinkron manual ke perangkat lain lewat paket .zip. |
 
 **Ekspor ringkasan** (tab Parameter dan Tersimpan): **Excel (.xlsx)**, **PDF**, dan **Cetak**. Isinya register pasal tersimpan, parameter yang disematkan, daftar dokumen di perangkat, dan catatan. Nama berkas: `YMD-RTS_Ringkasan_<proyek>_<tanggal>`.
 
@@ -32,30 +32,49 @@ Setelah dibuka sekali, app bisa dipakai sepenuhnya offline. Saat ada versi baru,
 | Data | Tempat |
 |---|---|
 | Dokumen RTS dan indeksnya | IndexedDB `ymd-rts-app` |
-| Parameter, pasal tersimpan, catatan, data proyek | localStorage `ymdrts.state.v1` |
+| Parameter, pasal tersimpan, catatan, data proyek, waktu sinkron | localStorage `ymdrts.state.v1` |
 | Daftar disiplin | localStorage `ymdrts.discs.v1` |
+| Jejak dokumen yang dihapus (untuk sinkron) | localStorage `ymdrts.deleted.v1` |
 | Bahasa dan tema | localStorage `ymdrts.lang`, `ymdrts.theme`, `ymdrts.skin` |
 | Berkas app untuk offline | Cache Storage `ymd-rts-<versi>` |
 
 Nama-nama ini sengaja berbeda dari YMD-CAL (`ymd-rts`, `ymd.rts.v1`, `ymd-ipad-…`). Kedua app berada di alamat `malegiw.github.io` yang sama, jadi datanya tidak saling menimpa.
 
-Menghapus data situs di Safari (Pengaturan → Safari → Lanjutan → Data Situs Web) juga menghapus pustaka. Simpan paket lengkap .zip sebagai cadangan (mis. di iCloud Drive).
+Menghapus data situs di Safari (Pengaturan → Safari → Lanjutan → Data Situs Web) juga menghapus pustaka. Simpan paket sinkron .zip (semua PDF) sebagai cadangan (mis. di iCloud Drive).
 
-## Pindah pustaka ke iPad / perangkat lain
+## Sinkron antar perangkat (manual)
 
-1. Di perangkat asal: tab **Pustaka** → **Ekspor pustaka lengkap (.zip)**. Tunggu sampai tombolnya berubah menjadi **Simpan / AirDrop paket**.
+Tanpa server dan tanpa akun cloud: paket sinkron dikirim sendiri lewat AirDrop atau app Files.
+
+1. Di perangkat asal: tab **Pustaka** → bagian **Sinkron ke perangkat lain** → **Ekspor paket sinkron (.zip)**. Tunggu sampai tombolnya berubah menjadi **Simpan / AirDrop paket**.
 2. Ketuk **Simpan / AirDrop paket**: kirim lewat **AirDrop** ke iPad lain, atau **Simpan ke File** (iCloud Drive).
 3. Di perangkat tujuan: tab **Pustaka** → pilih berkas `.zip` tersebut.
+4. Supaya kedua perangkat sama persis, lakukan juga ke arah sebaliknya (B → A).
 
-Paket lengkap berisi teks dan pasal semua dokumen **ditambah PDF/DOCX/XLSX aslinya**, serta disiplin tambahan. Nomor dokumen internal tetap sama, jadi mengimpor paket yang sama dua kali tidak membuat dokumen ganda.
+Isi paket: semua dokumen (teks & pasal), **PDF/DOCX/XLSX asli**, disiplin tambahan, **parameter yang ditetapkan**, **pasal tersimpan beserta catatan & urutannya**, **data proyek**, dan daftar dokumen/parameter/pasal yang dihapus.
 
-**Paket teks saja (.json)** lebih kecil tetapi tanpa PDF asli: pencarian jalan, tetapi tombol *Lihat PDF asli* tidak muncul. PDF-nya bisa menyusul: impor PDF yang sama (nama & ukuran berkas sama) di Pustaka, dan berkas itu dilampirkan ke dokumen yang sudah ada, tanpa membuat dokumen ganda.
+Saat diimpor, isi paket **digabung**, tidak menimpa semuanya:
+
+| Data | Aturan |
+|---|---|
+| Dokumen | Dokumen baru ditambah. Bila dokumen yang sama diubah (judul, disiplin, jenis), versi yang lebih baru menang. |
+| Dokumen yang dihapus | Ikut terhapus bila dihapus setelah versi di perangkat ini. Muncul tombol **Urungkan**. Dokumen yang dihapus di perangkat ini tidak hidup lagi dari paket lama. |
+| Parameter, pasal tersimpan, catatan, data proyek | Per butir, yang terakhir diubah menang. Hapusan atau pelepasan ikut. |
+| PDF asli | Ditambahkan ke dokumen yang belum punya PDF. |
+
+Mengimpor paket yang sama dua kali tidak mengubah apa-apa. Ringkasan hasilnya tampil di kotak impor, misalnya *Sinkron: 2 dokumen baru · 1 diperbarui · 3 PDF · 1 parameter diperbarui · 1 catatan diperbarui*.
+
+**PDF yang ikut.** Setelah ekspor pertama, ada pilihan:
+- **Semua PDF**: untuk perangkat yang baru atau belum pernah menerima paket.
+- **PDF baru sejak ekspor terakhir**: paket kecil. Hanya PDF yang masuk ke perangkat ini setelah ekspor terakhir. Teks, parameter, dan pasal tetap lengkap.
+
+**Paket teks saja (.json)** berisi hal yang sama tanpa PDF. PDF-nya bisa menyusul: impor PDF yang sama (nama & ukuran berkas sama) di Pustaka, dan berkas itu dilampirkan ke dokumen yang sudah ada, tanpa membuat dokumen ganda.
 
 Folder RTS dari komputer juga bisa di-zip lalu diimpor sekaligus; isi `.zip` biasa (PDF, DOCX, XLSX, TXT) dibaca satu per satu.
 
-### Dari YMD-CAL
+### Dengan YMD-CAL
 
-YMD-CAL memakai format paket yang sama: tab **RTS** → **Pustaka** → **Ekspor pustaka lengkap (.zip)**, lalu impor berkasnya di tab **Pustaka** YMD-RTS.
+YMD-CAL memakai format paket yang sama (tab **RTS** → **Pustaka**), jadi pustaka dan parameter bisa disinkronkan antara kedua app. Parameter yang ditetapkan di YMD-RTS langsung dipakai pemeriksaan "Persyaratan RTS" di modul Desain YMD-CAL. Pasal tersimpan dan data proyek ikut tersimpan di YMD-CAL, walau tidak ditampilkan di sana, agar tidak hilang saat disinkronkan kembali.
 
 ## Struktur
 
@@ -66,7 +85,7 @@ sw.js                   service worker: cache offline (daftar berkas + VERSION)
 js/app.js               shell: header, bahasa, tema, daftar SW, pemberitahuan versi baru
 js/rts_ui.js            tampilan: Cari, Parameter, Tersimpan, Pustaka, ringkasan ekspor
 js/rts.js               mesin RTS (fungsi murni): sinonim, nilai teknis, pemecah pasal, indeks BM25, parameter
-js/rts_store.js         IndexedDB + impor PDF/DOCX/XLSX/TXT, paket JSON & paket lengkap ZIP (tulis/baca ZIP)
+js/rts_store.js         IndexedDB + impor PDF/DOCX/XLSX/TXT, paket JSON & paket sinkron ZIP (tulis/baca ZIP, penggabungan & jejak hapus)
 js/rts_viewer.js        penampil halaman PDF
 js/ui.js, js/core.js    bantu tampilan, ekspor (Excel/PDF/Cetak), bahasa, format angka
 js/pdf.js, js/xlsx.js   penulis PDF dan XLSX tanpa pustaka luar
@@ -87,7 +106,7 @@ python3 -m http.server 8620
 ```
 
 - App: `http://127.0.0.1:8620/`
-- Uji: `http://127.0.0.1:8620/tests/run.html` (mesin RTS, paket ZIP, ekspor; harus semua lolos)
+- Uji: `http://127.0.0.1:8620/tests/run.html` (mesin RTS, paket ZIP, penggabungan sinkron, ekspor; harus semua lolos)
 - `?nosw` di alamat mematikan service worker dan menghapus cache `ymd-rts-*` (untuk pengembangan).
 
 Setelah mengubah berkas app, perbarui daftar cache:
