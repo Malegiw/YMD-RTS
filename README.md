@@ -19,6 +19,10 @@ App ini berdiri sendiri, terpisah dari kalkulator **YMD-CAL**. Mesin pencarinya 
 
 Lain-lain: bahasa ID/EN, tema terang/gelap, tema kedua (Raven & Poppy), dan tautan per tab (`#/cari`, `#/param`, `#/simpan`, `#/pustaka`).
 
+**Palet perintah ⌘K**: tombol "Cari…" di header, atau ⌘K / Ctrl+K pada keyboard iPad, membuka satu kotak untuk berpindah tab, membuka dokumen RTS langsung ke PDF-nya, dan menjalankan aksi (tema, gaya, bahasa, cetak). Ketik pertanyaan lalu pilih "Cari di RTS" untuk mencari di tab Cari. Panah atas/bawah, Enter, Esc. Lima pilihan terakhir diingat di perangkat (`ymdrts.cmd.recent`). Tombol "/" tetap memfokuskan kotak cari RTS.
+
+**Tampilan**: huruf sistem perangkat (SF Pro di iPad) dan kontrol bergaya GitHub Primer: tombol 36 px bersudut 6 px dengan garis 1 px, segmen pilihan dengan "kenop" terang, tab bergaris bawah dengan penghitung pil, kotak centang yang tergambar saat dicentang, dan kerangka memuat. Warna tema tetap sama. Semua gaya ini ada di `css/primer.css`, berkas yang sama persis dengan YMD-CAL.
+
 ## Pakai di iPad
 
 1. Buka `https://malegiw.github.io/YMD-RTS/` di Safari.
@@ -82,7 +86,8 @@ YMD-CAL memakai format paket yang sama (tab **RTS** → **Pustaka**), jadi pusta
 index.html              kerangka app + CSP
 manifest.webmanifest    data PWA (nama, ikon, warna)
 sw.js                   service worker: cache offline (daftar berkas + VERSION)
-js/app.js               shell: header, bahasa, tema, daftar SW, pemberitahuan versi baru
+js/app.js               shell: header, bahasa, tema, daftar SW, pemberitahuan versi baru, isi palet ⌘K
+js/cmdk.js              palet perintah ⌘K (dialog bawaan, ARIA combobox, skor pencarian, riwayat); sama dengan YMD-CAL
 js/rts_ui.js            tampilan: Cari, Parameter, Tersimpan, Pustaka, ringkasan ekspor
 js/rts.js               mesin RTS (fungsi murni): sinonim, nilai teknis, pemecah pasal, indeks BM25, parameter
 js/rts_store.js         IndexedDB + impor PDF/DOCX/XLSX/TXT, paket JSON & paket sinkron ZIP (tulis/baca ZIP, penggabungan & jejak hapus)
@@ -90,8 +95,8 @@ js/rts_viewer.js        penampil halaman PDF
 js/ui.js, js/core.js    bantu tampilan, ekspor (Excel/PDF/Cetak), bahasa, format angka
 js/pdf.js, js/xlsx.js   penulis PDF dan XLSX tanpa pustaka luar
 js/vendor/              pdf.js 4.10.38 (legacy build)
-css/                    token warna, dasar, komponen, tema
-assets/fonts/           Instrument Serif, Instrument Sans, Inter (woff2)
+css/                    token warna, dasar, komponen, tema; primer.css (bentuk kontrol & huruf sistem, dimuat terakhir)
+assets/fonts/           Instrument Serif, Instrument Sans, Inter (woff2), tidak dipakai lagi sejak beralih ke huruf sistem
 icons/                  logo dan ikon app
 tests/                  uji di peramban
 tools/build_sw.py       perbarui daftar berkas & VERSION di sw.js
