@@ -17,11 +17,13 @@ App ini berdiri sendiri, terpisah dari kalkulator **YMD-CAL**. Mesin pencarinya 
 
 **Ekspor ringkasan** (tab Parameter dan Tersimpan): **Excel (.xlsx)**, **PDF**, dan **Cetak**. Isinya register pasal tersimpan, parameter yang disematkan, daftar dokumen di perangkat, dan catatan. Nama berkas: `YMD-RTS_Ringkasan_<proyek>_<tanggal>`.
 
-Lain-lain: bahasa ID/EN, tema terang/gelap, tema kedua (Raven & Poppy), dan tautan per tab (`#/cari`, `#/param`, `#/simpan`, `#/pustaka`).
+Lain-lain: bahasa ID/EN, tema terang/gelap, tiga gaya tampilan (Stone & Ink, Raven & Poppy, **Koral & Grafit**), dan tautan per tab (`#/cari`, `#/param`, `#/simpan`, `#/pustaka`).
 
 **Palet perintah ⌘K**: tombol "Cari…" di header, atau ⌘K / Ctrl+K pada keyboard iPad, membuka satu kotak untuk berpindah tab, membuka dokumen RTS langsung ke PDF-nya, dan menjalankan aksi (tema, gaya, bahasa, cetak). Ketik pertanyaan lalu pilih "Cari di RTS" untuk mencari di tab Cari. Panah atas/bawah, Enter, Esc. Lima pilihan terakhir diingat di perangkat (`ymdrts.cmd.recent`). Tombol "/" tetap memfokuskan kotak cari RTS.
 
 **Tampilan**: huruf sistem perangkat (SF Pro di iPad) dan kontrol bergaya GitHub Primer: tombol 36 px bersudut 6 px dengan garis 1 px, segmen pilihan dengan "kenop" terang, tab bergaris bawah dengan penghitung pil, kotak centang yang tergambar saat dicentang, dan kerangka memuat. Warna tema tetap sama. Semua gaya ini ada di `css/primer.css`, berkas yang sama persis dengan YMD-CAL.
+
+**Gaya Koral & Grafit** (tombol gaya di header, atau ⌘K → Gaya tampilan): aksen koral, tinta grafit di atas putih, judul huruf sempit besar (Barlow Condensed), tombol berbentuk pil, dan kartu koral muda bersudut besar. Gayanya diadaptasi dari salesmore.pl, tetapi logo, gambar, dan huruf situs itu tidak dipakai. Semua aturannya ada di `css/coral.css`, khusus YMD-RTS, dimuat setelah `primer.css` dan hanya berlaku saat `data-scheme="coral"`. Jadi YMD-CAL tidak terpengaruh.
 
 ## Pakai di iPad
 
@@ -95,8 +97,8 @@ js/rts_viewer.js        penampil halaman PDF
 js/ui.js, js/core.js    bantu tampilan, ekspor (Excel/PDF/Cetak), bahasa, format angka
 js/pdf.js, js/xlsx.js   penulis PDF dan XLSX tanpa pustaka luar
 js/vendor/              pdf.js 4.10.38 (legacy build)
-css/                    token warna, dasar, komponen, tema; primer.css (bentuk kontrol & huruf sistem, dimuat terakhir)
-assets/fonts/           Instrument Serif, Instrument Sans, Inter (woff2), tidak dipakai lagi sejak beralih ke huruf sistem
+css/                    token warna, dasar, komponen, tema; primer.css (bentuk kontrol & huruf sistem); coral.css (gaya Koral & Grafit, dimuat terakhir)
+assets/fonts/           Instrument Sans & Barlow Condensed (dipakai gaya Koral & Grafit), Instrument Serif, Inter (woff2)
 icons/                  logo dan ikon app
 tests/                  uji di peramban
 tools/build_sw.py       perbarui daftar berkas & VERSION di sw.js
@@ -127,7 +129,7 @@ Settings → Pages → Source: **Deploy from a branch** → Branch **main**, fol
 ## Lisensi pihak ketiga
 
 - **pdf.js** (Mozilla): Apache License 2.0, lihat `js/vendor/LICENSE-pdfjs.txt`.
-- **Instrument Serif, Instrument Sans, Inter**: SIL Open Font License 1.1, lihat `assets/fonts/OFL.txt`.
+- **Instrument Serif, Instrument Sans, Inter, Barlow Condensed**: SIL Open Font License 1.1, lihat `assets/fonts/OFL.txt`.
 
 ## Catatan
 

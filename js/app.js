@@ -19,7 +19,7 @@ const SHELL = {
   title: { id: "Pembaca RTS", en: "RTS reader" },
   offlineOk: { id: "Siap offline", en: "Offline ready" }, newVer: { id: "Versi baru siap.", en: "A new version is ready." }, reload: { id: "Muat ulang", en: "Reload" },
   themeTip: { id: "Tema: otomatis / terang / gelap", en: "Theme: auto / light / dark" },
-  skinTip: { id: "Gaya tampilan: Stone & Ink / Raven & Poppy", en: "Style: Stone & Ink / Raven & Poppy" }, skinNow: { id: "Gaya tampilan: ", en: "Style: " },
+  skinTip: { id: "Gaya tampilan: Stone & Ink / Raven & Poppy / Koral & Grafit", en: "Style: Stone & Ink / Raven & Poppy / Coral & Graphite" }, skinNow: { id: "Gaya tampilan: ", en: "Style: " },
   fail: { id: "Gagal memuat", en: "Could not load" },
   cmd: { id: "Cari…", en: "Search…" }, cmdAria: { id: "Palet perintah: lompat ke tab, dokumen & aksi", en: "Command palette: jump to tabs, documents & actions" },
   cmdPh: { id: "Cari tab, dokumen RTS, aksi…", en: "Search tabs, RTS documents, actions…" }, cmdEmpty: { id: "Tidak ada yang cocok", en: "No matches" },
@@ -37,10 +37,10 @@ const THEME_ICO = {
   dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>',
 }
 let theme = store.get("ymdrts.theme", "auto")                 // auto | light | dark
-const SKIN_NAME = { stone: "Stone & Ink", poppy: "Raven & Poppy" }
+const SKIN_NAME = { stone: "Stone & Ink", poppy: "Raven & Poppy", coral: "Koral & Grafit" }
 let skin = store.get("ymdrts.skin", "stone"); if (!SKIN_NAME[skin]) skin = "stone"
 const SKIN_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5" fill="currentColor"/></svg>'
-const PAPER = { stone: ["#FAF9F6", "#161311"], poppy: ["#E4F0F9", "#0B0707"] }      // warna bilah status = kertas tiap tema (terang, gelap)
+const PAPER = { stone: ["#FAF9F6", "#161311"], poppy: ["#E4F0F9", "#0B0707"], coral: ["#FFFFFF", "#141317"] }      // warna bilah status = kertas tiap tema (terang, gelap)
 const dark = () => theme === "dark" || (theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches)
 function applyTheme() {
   const de = document.documentElement
@@ -70,7 +70,7 @@ function draw() {
 // ---------------------------------------------------------------- tombol
 $("#btnLang").onclick = () => { lang = lang === "id" ? "en" : "id"; store.set("ymdrts.lang", lang); draw() }
 $("#btnTheme").onclick = () => { theme = { auto: "light", light: "dark", dark: "auto" }[theme]; store.set("ymdrts.theme", theme); applyTheme() }
-$("#btnSkin").onclick = () => { skin = skin === "stone" ? "poppy" : "stone"; store.set("ymdrts.skin", skin); applyTheme(); toast(S("skinNow") + SKIN_NAME[skin]) }
+$("#btnSkin").onclick = () => { const ks = Object.keys(SKIN_NAME); skin = ks[(ks.indexOf(skin) + 1) % ks.length]; store.set("ymdrts.skin", skin); applyTheme(); toast(S("skinNow") + SKIN_NAME[skin]) }
 // tab diganti lewat history.replaceState (tanpa hashchange); hashchange = tautan / tombol kembali → gambar ulang pada tab itu
 addEventListener("hashchange", draw)
 
