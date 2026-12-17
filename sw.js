@@ -1,6 +1,6 @@
 // Service worker YMD-RTS: menyimpan semua berkas app supaya jalan tanpa internet; versi baru menunggu sampai pengguna mengetuk "Muat ulang".
 // Daftar FILES dan VERSION diperbarui otomatis oleh tools/build_sw.py. Dokumen RTS pengguna ada di IndexedDB, bukan di cache ini.
-const VERSION = "3081dade8f"
+const VERSION = "724c045bb6"
 const CACHE = "ymd-rts-" + VERSION
 const FILES = [
  "./",
@@ -17,6 +17,7 @@ const FILES = [
  "css/bencho.css",
  "css/brand.css",
  "css/coral.css",
+ "css/figure.css",
  "css/fonts.css",
  "css/fx.css",
  "css/onyx.css",
@@ -36,6 +37,7 @@ const FILES = [
  "js/brand.js",
  "js/cmdk.js",
  "js/core.js",
+ "js/figure.js",
  "js/fx.js",
  "js/icons.js",
  "js/pdf.js",
@@ -44,6 +46,7 @@ const FILES = [
  "js/rts_ui.js",
  "js/rts_viewer.js",
  "js/ui.js",
+ "js/vendor/hairline.mjs",
  "js/vendor/pdf.min.mjs",
  "js/vendor/pdf.worker.min.mjs",
  "js/xlsx.js",

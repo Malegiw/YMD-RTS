@@ -12,6 +12,7 @@ import { buildIndex, search, findParam, PARAMS, PARAM_GROUPS, extractValues, par
 import * as store from "./rts_store.js"
 import { openPdf, shareFile } from "./rts_viewer.js"
 import { toast as stackToast, armSlide, storageMeter, stackedBars, play } from "./bencho.js"
+import { figure } from "./figure.js"
 
 const KEY = "ymdrts.state.v1"
 const APPN = "Code Finding"                                        // nama app di paket sinkron (hanya label "dari …" di perangkat lain)
@@ -103,7 +104,8 @@ export function mountRts(box, ctx) {
   hx.append(el("h1", null, L("Cari persyaratan code", "Find code requirements")),
     el("p", null, L("Temukan persyaratan dari code yang berlaku, lengkap dengan dokumen, pasal, dan halamannya. Tanya dalam bahasa Indonesia atau Inggris.",
       "Find the requirements of the governing codes, with the document, clause and page. Ask in Indonesian or English.")), meta)
-  heroT.append(hx)
+  // figur Hairline (js/figure.js): kaca pembesar di atas lembar bergaris, menjawab jari/pointer
+  heroT.classList.add("has-fig"); heroT.append(hx, figure("loupe"))
   const tiles = {}
   const mkTile = (id, icon, label, go) => {
     const t = btn("rt-tile fx-edge"); t.dataset.k = id
@@ -861,8 +863,7 @@ export function mountRts(box, ctx) {
   }
   function emptyState() {
     const e = el("div", "rt-empty")
-    const ic = el("span", "rt-empty-ic"); ic.append(ico("book"))
-    e.append(ic, el("h2", null, L("Belum ada dokumen RTS di iPad ini", "No RTS documents on this iPad yet")),
+    e.append(figure("riffle"), el("h2", null, L("Belum ada dokumen RTS di iPad ini", "No RTS documents on this iPad yet")),
       el("p", null, L("Impor berkas RTS sekali. Teks dibaca & diindeks di iPad, lalu langsung bisa dicari tanpa internet.", "Import the RTS files once. Text is read & indexed on the iPad and is searchable right away, offline.")))
     const ol = el("ol", "rt-steps")
     ;[[L("Simpan", "Save"), L("Taruh berkas RTS (PDF/DOCX/XLSX) di app Files atau iCloud Drive.", "Put the RTS files (PDF/DOCX/XLSX) in the Files app or iCloud Drive.")],
