@@ -21,6 +21,13 @@ Lain-lain: bahasa ID/EN, tema terang/gelap, tiga gaya tampilan (Stone & Ink, Rav
 
 **Palet perintah ⌘K**: tombol "Cari…" di header, atau ⌘K / Ctrl+K pada keyboard iPad, membuka satu kotak untuk berpindah tab, membuka dokumen RTS langsung ke PDF-nya, dan menjalankan aksi (tema, gaya, bahasa, cetak). Ketik pertanyaan lalu pilih "Cari di RTS" untuk mencari di tab Cari. Panah atas/bawah, Enter, Esc. Lima pilihan terakhir diingat di perangkat (`ymdrts.cmd.recent`). Tombol "/" tetap memfokuskan kotak cari RTS.
 
+**Interaksi dari bencho.dev** (blok gratis berlisensi MIT, ditulis ulang ke vanilla JS di `js/bencho.js` + `css/bencho.css`, warnanya ikut tema):
+- **Geser untuk konfirmasi**: Hapus dokumen, Hapus semua dokumen (Pustaka), dan Hapus semua pasal tersimpan tidak lagi memakai "ketuk lagi". Tombolnya berubah menjadi jalur geser; dorong pegangan sampai ujung untuk menghapus, atau ketuk **Batal** / Esc. Dengan papan ketik: → maju, End = hapus. Tetap ada tombol **Urungkan** sesudahnya.
+- **Meter penyimpanan** (tab Pustaka): satu bilah bertumpuk berisi berkas asli (PDF/DOCX/XLSX), teks & pasal, serta app offline & lainnya, dibandingkan dengan kuota peramban. Tunjuk atau ketuk chip untuk melihat ukuran tiap bagian. Tombol **Jaga data** meminta peramban agar tidak membersihkan pustaka saat ruang menipis.
+- **Grafik komposisi pustaka** (tab Pustaka): kolom per disiplin, ditumpuk per jenis dokumen (Specification / Procedure / Lainnya), dengan sakelar **Dokumen / Pasal**. Tunjuk kolom untuk rinciannya; ketuk kolom untuk menyaring disiplin itu (ketuk lagi untuk kembali ke semua).
+- **Tumpukan pemberitahuan**: sampai tiga pemberitahuan bertumpuk di bawah layar. Tunjuk atau ketuk tumpukan untuk membukanya menjadi daftar; selama terbuka, pemberitahuan tidak hilang sendiri.
+- **Suara antarmuka** (Web Audio, tanpa berkas audio): **mati secara bawaan**. Nyalakan lewat ⌘K → "Suara antarmuka: hidup". Bunyi pendek saat menyimpan/menetapkan, menghapus, selesai impor, dan saat geser terkonfirmasi.
+
 **Tampilan**: huruf sistem perangkat (SF Pro di iPad) dan kontrol bergaya GitHub Primer: tombol 36 px bersudut 6 px dengan garis 1 px, segmen pilihan dengan "kenop" terang, tab bergaris bawah dengan penghitung pil, kotak centang yang tergambar saat dicentang, dan kerangka memuat. Warna tema tetap sama. Semua gaya ini ada di `css/primer.css`, berkas yang sama persis dengan YMD-CAL.
 
 **Gaya Koral & Grafit** (tombol gaya di header, atau ⌘K → Gaya tampilan): aksen koral, tinta grafit di atas putih, judul huruf sempit besar (Barlow Condensed), tombol berbentuk pil, dan kartu koral muda bersudut besar. Gayanya diadaptasi dari salesmore.pl, tetapi logo, gambar, dan huruf situs itu tidak dipakai. Semua aturannya ada di `css/coral.css`, khusus YMD-RTS, dimuat setelah `primer.css` dan hanya berlaku saat `data-scheme="coral"`. Jadi YMD-CAL tidak terpengaruh.
@@ -42,6 +49,7 @@ Setelah dibuka sekali, app bisa dipakai sepenuhnya offline. Saat ada versi baru,
 | Daftar disiplin | localStorage `ymdrts.discs.v1` |
 | Jejak dokumen yang dihapus (untuk sinkron) | localStorage `ymdrts.deleted.v1` |
 | Bahasa dan tema | localStorage `ymdrts.lang`, `ymdrts.theme`, `ymdrts.skin` |
+| Suara antarmuka hidup/mati | localStorage `ymdrts.sound` |
 | Berkas app untuk offline | Cache Storage `ymd-rts-<versi>` |
 
 Nama-nama ini sengaja berbeda dari YMD-CAL (`ymd-rts`, `ymd.rts.v1`, `ymd-ipad-…`). Kedua app berada di alamat `malegiw.github.io` yang sama, jadi datanya tidak saling menimpa.
@@ -89,6 +97,7 @@ index.html              kerangka app + CSP
 manifest.webmanifest    data PWA (nama, ikon, warna)
 sw.js                   service worker: cache offline (daftar berkas + VERSION)
 js/app.js               shell: header, bahasa, tema, daftar SW, pemberitahuan versi baru, isi palet ⌘K
+js/bencho.js            blok bencho.dev (MIT): geser untuk konfirmasi, meter penyimpanan, grafik bertumpuk, tumpukan pemberitahuan, suara
 js/cmdk.js              palet perintah ⌘K (dialog bawaan, ARIA combobox, skor pencarian, riwayat); sama dengan YMD-CAL
 js/rts_ui.js            tampilan: Cari, Parameter, Tersimpan, Pustaka, ringkasan ekspor
 js/rts.js               mesin RTS (fungsi murni): sinonim, nilai teknis, pemecah pasal, indeks BM25, parameter
@@ -96,8 +105,8 @@ js/rts_store.js         IndexedDB + impor PDF/DOCX/XLSX/TXT, paket JSON & paket 
 js/rts_viewer.js        penampil halaman PDF
 js/ui.js, js/core.js    bantu tampilan, ekspor (Excel/PDF/Cetak), bahasa, format angka
 js/pdf.js, js/xlsx.js   penulis PDF dan XLSX tanpa pustaka luar
-js/vendor/              pdf.js 4.10.38 (legacy build)
-css/                    token warna, dasar, komponen, tema; primer.css (bentuk kontrol & huruf sistem); coral.css (gaya Koral & Grafit, dimuat terakhir)
+js/vendor/              pdf.js 4.10.38 (legacy build); LICENSE-bencho.txt (MIT, blok bencho.dev)
+css/                    token warna, dasar, komponen, tema; primer.css (bentuk kontrol & huruf sistem); bencho.css (blok bencho.dev); coral.css (gaya Koral & Grafit, dimuat terakhir)
 assets/fonts/           Instrument Sans & Barlow Condensed (dipakai gaya Koral & Grafit), Instrument Serif, Inter (woff2)
 icons/                  logo dan ikon app
 tests/                  uji di peramban
@@ -113,7 +122,7 @@ python3 -m http.server 8620
 ```
 
 - App: `http://127.0.0.1:8620/`
-- Uji: `http://127.0.0.1:8620/tests/run.html` (mesin RTS, paket ZIP, penggabungan sinkron, ekspor; harus semua lolos)
+- Uji: `http://127.0.0.1:8620/tests/run.html` (mesin RTS, paket ZIP, penggabungan sinkron, ekspor, blok bencho; harus semua lolos)
 - `?nosw` di alamat mematikan service worker dan menghapus cache `ymd-rts-*` (untuk pengembangan).
 
 Setelah mengubah berkas app, perbarui daftar cache:
@@ -129,6 +138,7 @@ Settings → Pages → Source: **Deploy from a branch** → Branch **main**, fol
 ## Lisensi pihak ketiga
 
 - **pdf.js** (Mozilla): Apache License 2.0, lihat `js/vendor/LICENSE-pdfjs.txt`.
+- **bencho.dev** (Lorenzo Cabra): blok gratis & suara, MIT License, lihat `js/vendor/LICENSE-bencho.txt`. Hanya blok gratis yang dipakai, ditulis ulang ke vanilla JS.
 - **Instrument Serif, Instrument Sans, Inter, Barlow Condensed**: SIL Open Font License 1.1, lihat `assets/fonts/OFL.txt`.
 
 ## Catatan
