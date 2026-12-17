@@ -92,7 +92,9 @@ Folder RTS dari komputer juga bisa di-zip lalu diimpor sekaligus; isi `.zip` bia
 
 ### Dengan YMD-CAL
 
-YMD-CAL memakai format paket yang sama (tab **RTS** → **Pustaka**), jadi pustaka dan parameter bisa disinkronkan antara kedua app. Parameter yang ditetapkan di Code Finding langsung dipakai pemeriksaan "Persyaratan RTS" di modul Desain YMD-CAL. Pasal tersimpan dan data proyek ikut tersimpan di YMD-CAL, walau tidak ditampilkan di sana, agar tidak hilang saat disinkronkan kembali.
+YMD-CAL memakai format paket yang sama (tab **Code Finding** → **Pustaka**), jadi pustaka dan parameter bisa disinkronkan antara kedua app. Parameter yang ditetapkan di Code Finding langsung dipakai pemeriksaan "Persyaratan RTS" di modul Desain YMD-CAL. Pasal tersimpan dan data proyek ikut tersimpan di YMD-CAL, walau tidak ditampilkan di sana, agar tidak hilang saat disinkronkan kembali.
+
+Tab RTS di YMD-CAL juga bernama **Code Finding**, dengan lambang yang sama. Berkas yang **sama persis** di kedua repo (ubah di keduanya): `js/rts.js`, `js/cmdk.js`, `css/primer.css`, `js/bencho.js`, `css/bencho.css`, `js/brand.js`, `css/brand.css`, `css/coral.css`, `css/onyx.css`, dan `tests/suite_bencho.js`. Kunci suara antarmuka diatur per app (`setSoundKey`): `ymdrts.sound` di sini, `ymd.sound` di YMD-CAL.
 
 ## Struktur
 

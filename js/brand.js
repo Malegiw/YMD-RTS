@@ -1,5 +1,5 @@
-// Merek Code Finding di kepala app: lambang + tulisan yang interaktif (vanilla JS, tanpa pustaka). Gaya di css/brand.css; warnanya dari
-// token tema (--cf-*), jadi ikut keempat gaya tampilan dan terang/gelap.
+// Merek Code Finding: lambang + tulisan yang interaktif (vanilla JS, tanpa pustaka). Berkas ini SAMA PERSIS di YMD-RTS (kepala app) dan
+// YMD-CAL (kepala tab Code Finding). Gaya di css/brand.css; warnanya dari token tema (--cf-*), jadi ikut keempat gaya tampilan dan terang/gelap.
 //  · Lambang: ubin dengan baris kode bertingkat dan kaca pembesar. Di dalam lensa, baris kode tampak diperbesar (salinan baris yang
 //    diskalakan 1,5× dan dipotong lingkaran lensa). Lensa mengikuti penunjuk (mouse/pena) lalu kembali ke tempatnya.
 //  · Ketuk / klik / saat app dibuka: lensa memindai beberapa baris lalu berhenti di satu baris yang menyala ("ditemukan"), dan sorotan

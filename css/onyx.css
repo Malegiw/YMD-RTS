@@ -4,7 +4,7 @@
    kepala tembus pandang yang mengabur, dan aksen kode biru / ungu / hijau. Logo, gambar dan huruf komersial situs itu (Domaine, ABC Favorit)
    TIDAK dipakai; penggantinya huruf OFL yang sudah ada di app: Instrument Serif (judul) dan Inter (teks), keduanya lokal & offline.
    Gaya ini berwatak gelap: tema "otomatis" selalu gelap (js/app.js); tema "terang" tetap tersedia sebagai versi kertas putih.
-   Berkas ini khusus YMD-RTS, dimuat paling akhir, dan hanya berlaku saat <html data-scheme="onyx">. */
+   Berkas ini SAMA PERSIS di YMD-RTS dan YMD-CAL, dimuat setelah coral.css, dan hanya berlaku saat <html data-scheme="onyx">. */
 
 /* ---------------------------------------------------------------- token: gelap (watak asli) */
 :root[data-scheme="onyx"] {
@@ -99,7 +99,7 @@
 
 /* ---------------------------------------------------------------- tab: garis aktif putih, penghitung pil gelap */
 :root[data-scheme="onyx"] .rt-tab.on .ico, :root[data-scheme="onyx"] .nav a.on .ico { color: var(--color-ink); }
-:root[data-scheme="onyx"] a:not([class]) { color: var(--color-focus); }
+:root[data-scheme="onyx"] main a:not([class]) { color: var(--color-focus); }
 :root[data-scheme="onyx"] :focus-visible { outline-color: var(--color-focus); }
 
 /* ---------------------------------------------------------------- blok bencho: warna aksen kode (biru, ungu, hijau) */
