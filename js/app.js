@@ -1,10 +1,11 @@
-// Kerangka YMD-RTS: satu halaman pembaca RTS, bahasa Indonesia/Inggris, tema terang/gelap/otomatis, gaya tampilan (Stone & Ink / Raven & Poppy),
+// Kerangka YMD-RTS: satu halaman pembaca RTS, bahasa Indonesia/Inggris, tema terang/gelap/otomatis, gaya tampilan (Stone & Ink / Raven & Poppy / Koral & Grafit),
 // pemasangan offline (service worker). Isi halaman dari js/rts_ui.js; tab aktif ada di hash (#/cari, #/param, #/simpan, #/pustaka).
 import { mountRts } from "./rts_ui.js"
 import { mountPalette, paletteTrigger } from "./cmdk.js"
 import { ico } from "./icons.js"
 import { listDocs, fileIds, getFile } from "./rts_store.js"
 import { openPdf } from "./rts_viewer.js"
+import { toast as stackToast, soundOn, setSound } from "./bencho.js"
 const $ = (s) => document.querySelector(s)
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e }
 const store = {
@@ -26,6 +27,7 @@ const SHELL = {
   gTabs: { id: "Tab", en: "Tabs" }, gDocs: { id: "Dokumen RTS", en: "RTS documents" }, gAct: { id: "Aksi", en: "Actions" }, gRecent: { id: "Terakhir dipakai", en: "Recently used" }, gAsk: { id: "Cari", en: "Search" },
   kNav: { id: "pilih", en: "move" }, kOpen: { id: "buka", en: "open" }, kClose: { id: "tutup", en: "close" }, now: { id: "aktif", en: "current" },
   aTheme: { id: "Tema", en: "Theme" }, aSkin: { id: "Gaya tampilan", en: "Style" }, aLang: { id: "Bahasa", en: "Language" }, aPrint: { id: "Cetak halaman ini", en: "Print this page" },
+  aSound: { id: "Suara antarmuka", en: "Interface sounds" }, on: { id: "hidup", en: "on" }, off: { id: "mati", en: "off" },
   tAuto: { id: "otomatis", en: "auto" }, tLight: { id: "terang", en: "light" }, tDark: { id: "gelap", en: "dark" }, rtsAsk: { id: "Cari di RTS", en: "Search RTS" },
 }
 const S = (k) => SHELL[k][lang]
@@ -95,6 +97,7 @@ function cmdItems(q) {
   ;[["auto", "tAuto"], ["light", "tLight"], ["dark", "tDark"]].forEach(([k, n]) => out.push({ id: "t:" + k, group: S("gAct"), label: `${S("aTheme")}: ${S(n)}`, hint: theme === k ? S("now") : "", icon: ico("spark"), keys: "theme tema mode", run: () => { theme = k; store.set("ymdrts.theme", theme); applyTheme() } }))
   Object.entries(SKIN_NAME).forEach(([k, n]) => out.push({ id: "s:" + k, group: S("gAct"), label: `${S("aSkin")}: ${n}`, hint: skin === k ? S("now") : "", icon: ico("edit"), keys: "skin gaya style warna color", run: () => { skin = k; store.set("ymdrts.skin", skin); applyTheme() } }))
   ;[["id", "Bahasa Indonesia"], ["en", "English"]].forEach(([k, n]) => out.push({ id: "l:" + k, group: S("gAct"), label: `${S("aLang")}: ${n}`, hint: lang === k ? S("now") : "", icon: ico("info"), keys: "language bahasa", run: () => { lang = k; store.set("ymdrts.lang", lang); draw() } }))
+  ;[[true, "on"], [false, "off"]].forEach(([v, n]) => out.push({ id: "snd:" + n, group: S("gAct"), label: `${S("aSound")}: ${S(n)}`, hint: soundOn() === v ? S("now") : "", icon: ico("speaker"), keys: "sound suara bunyi audio sfx", run: () => { setSound(v); toast(`${S("aSound")}: ${S(n)}`) } }))
   out.push({ id: "a:print", group: S("gAct"), label: S("aPrint"), icon: ico("print"), keys: "print cetak pdf laporan report", run: () => setTimeout(() => print(), 60) })
   if (q) out.push({ id: "", group: S("gAsk"), label: `${S("rtsAsk")}: “${q}”`, icon: ico("search"), always: true, run: () => { setSt({ q, tab: "cari" }); go("#/cari") } })
   return out
@@ -107,10 +110,8 @@ if (self.ResizeObserver) new ResizeObserver(setHH).observe($(".top")); else addE
 setHH()
 
 // ---------------------------------------------------------------- offline (service worker)
-function toast(msg, action, fn) {
-  const tt = $("#toast"); tt.textContent = msg; tt.hidden = false
-  if (action) { const b = el("button", null, action); b.type = "button"; b.onclick = fn; tt.append(b) } else setTimeout(() => { tt.hidden = true }, 4000)
-}
+// pemberitahuan bertumpuk (bencho Toast stack); dengan aksi = tetap sampai diketuk / ditutup
+function toast(msg, action, fn) { stackToast(msg, action ? { action, onAction: fn, ms: 0, sound: null } : { ms: 4000 }) }
 if ("serviceWorker" in navigator && location.search.includes("nosw")) {         // pengembangan: ?nosw mematikan penyimpanan offline dan menghapus yang lama
   navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister()))
   if (self.caches) caches.keys().then((ks) => ks.filter((k) => k.startsWith("ymd-rts-")).forEach((k) => caches.delete(k)))

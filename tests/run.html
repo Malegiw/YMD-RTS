@@ -13,14 +13,15 @@
 </head>
 <body>
 <h1>Uji YMD-RTS</h1>
-<p>Kelompok <code>rts</code> menguji mesin pencari Rokan Technical Standard (sinonim Indonesia–Inggris, nilai teknis, pasal, peringkat, parameter, DOCX/XLSX, paket JSON) dengan dokumen fiktif. Kelompok <code>app</code> menguji bahasa, kunci pasal tersimpan, dan ekspor Excel/PDF. Buka lewat server lokal: <code>python3 -m http.server</code> lalu <code>/tests/run.html</code>.</p>
+<p>Kelompok <code>rts</code> menguji mesin pencari Rokan Technical Standard (sinonim Indonesia–Inggris, nilai teknis, pasal, peringkat, parameter, DOCX/XLSX, paket JSON) dengan dokumen fiktif. Kelompok <code>app</code> menguji bahasa, kunci pasal tersimpan, dan ekspor Excel/PDF. Kelompok <code>bencho</code> menguji blok bencho.dev (geser untuk konfirmasi, meter penyimpanan, grafik bertumpuk, tumpukan pemberitahuan, suara). Buka lewat server lokal: <code>python3 -m http.server</code> lalu <code>/tests/run.html</code>.</p>
 <p id="sum">Menjalankan…</p>
 <pre id="log"></pre>
 <script type="module">
 import * as rts from "./suite_rts.js"
 import * as app from "./suite_app.js"
+import * as bencho from "./suite_bencho.js"
 
-const SUITES = [["rts", rts], ["app", app]]
+const SUITES = [["rts", rts], ["app", app], ["bencho", bencho]]
 const log = []
 const per = {}
 let pass = 0, fail = 0, cur = ""
