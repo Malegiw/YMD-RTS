@@ -1,4 +1,4 @@
-// Blok interaksi dari bencho.dev, versi vanilla JS untuk YMD-RTS. Sumber: blok GRATIS di github.com/cabralorenzo/bencho
+// Blok interaksi dari bencho.dev, versi vanilla JS. Berkas ini SAMA PERSIS di YMD-RTS (Code Finding) dan YMD-CAL. Sumber: blok GRATIS di github.com/cabralorenzo/bencho
 // (MIT, © 2026 Lorenzo Cabra; teks lisensi lengkap: js/vendor/LICENSE-bencho.txt). Aslinya komponen React + framer-motion; di sini ditulis
 // ulang tanpa pustaka luar, warnanya dari token tema app (Stone & Ink, Raven & Poppy, Koral & Grafit, terang/gelap), teksnya ID/EN, dan setiap
 // gerak punya cabang prefers-reduced-motion. Gaya: css/bencho.css.
@@ -6,9 +6,11 @@
 //   storageMeter             ← "Context meter" (gaya Bar): satu bilah bertumpuk per jenis isi; chip/segmen yang ditunjuk menyala, angka berganti
 //   stackedBars              ← "Stacked bars": kolom bertumpuk, cincin + tooltip mengikuti penunjuk, sakelar dua data, angka muncul per digit
 //   toast                    ← "Toast stack": maks. 3 pemberitahuan bertumpuk; ditunjuk/diketuk → terbuka jadi daftar
-//   play / soundOn / setSound← "Bencho sounds": suara antarmuka Web Audio tanpa berkas; MATI secara bawaan (localStorage ymdrts.sound)
-import { L } from "./core.js"
+//   play / soundOn / setSound← "Bencho sounds": suara antarmuka Web Audio tanpa berkas; MATI secara bawaan (localStorage, lihat setSoundKey)
 import { reduced } from "./fx.js"
+
+// bahasa label bawaan (Batal, Tutup, Urungkan …) dari <html lang>, yang diatur kedua app saat bahasa diganti — tanpa bergantung pada core.js
+const L = (id, en) => (typeof document !== "undefined" && document.documentElement.lang === "en" ? en : id)
 
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e }
 export const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
@@ -65,7 +67,10 @@ export const SOUNDS = {
   buzz: [{ hz: 344, to: 239, ms: 24, gain: 0.048, wave: "triangle", cut: 1100, atk: 7 }],
   tick: [{ hz: 196, to: 130, ms: 150, gain: 0.07, wave: "sine", cut: 900 }],
 }
-const SKEY = "ymdrts.sound"
+// kunci localStorage per app (kedua app berada di alamat yang sama): YMD-RTS "ymdrts.sound" (bawaan), YMD-CAL memanggil setSoundKey("ymd.sound")
+let SKEY = "ymdrts.sound"
+export const soundKey = () => SKEY
+export function setSoundKey(k) { if (k) SKEY = String(k) }
 export const soundOn = () => { try { return localStorage.getItem(SKEY) === "on" } catch (e) { return false } }
 export function setSound(on) { try { localStorage.setItem(SKEY, on ? "on" : "off") } catch (e) { /* tanpa penyimpanan */ } if (on) play("glint") }
 let actx = null, noiseBuf = null

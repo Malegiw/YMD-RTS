@@ -1,6 +1,6 @@
-// Kelompok uji blok bencho.dev (js/bencho.js): pegas, geser untuk konfirmasi (pointer & papan ketik), tombol hapus → geser, meter
+// Kelompok uji blok bencho.dev (js/bencho.js; berkas uji ini sama persis di YMD-RTS dan YMD-CAL): pegas, geser untuk konfirmasi (pointer & papan ketik), tombol hapus → geser, meter
 // penyimpanan, grafik bertumpuk, tumpukan pemberitahuan, suara (mati bawaan). Elemen uji dibuang lagi dan localStorage dikembalikan.
-import { springStep, slideConfirm, armSlide, storageMeter, stackedBars, toast, _toastReset, _toastState, play, soundOn, popText } from "../js/bencho.js"
+import { springStep, slideConfirm, armSlide, storageMeter, stackedBars, toast, _toastReset, _toastState, play, soundOn, soundKey, popText } from "../js/bencho.js"
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
@@ -11,7 +11,7 @@ export async function run({ check }) {
   stage.style.cssText = "position:fixed;left:0;top:0;width:340px;opacity:0;pointer-events:none"
   document.body.append(stage)
   const hadToast = document.getElementById("toast")
-  const SK = "ymdrts.sound", soundWas = localStorage.getItem(SK)
+  const SK = soundKey(), soundWas = localStorage.getItem(SK)
   try {
     // ---------------------------------------------------------------- pegas
     {
