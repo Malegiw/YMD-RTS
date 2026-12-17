@@ -14,12 +14,12 @@ import { openPdf, shareFile } from "./rts_viewer.js"
 import { toast as stackToast, armSlide, storageMeter, stackedBars, play } from "./bencho.js"
 
 const KEY = "ymdrts.state.v1"
-const APPN = "YMD-RTS"                                             // nama app di paket sinkron
+const APPN = "Code Finding"                                        // nama app di paket sinkron (hanya label "dari …" di perangkat lain)
 const DEF = () => ({ pins: {}, recent: [], q: "", doc: "", tab: "cari", pf: "all", view: "rel", cat: "all", disc: "all", saved: [], proj: {} })
 const loadSt = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); return { ...DEF(), ...(o || {}) } } catch (e) { return DEF() } }
 const saveSt = (S) => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { /* tanpa penyimpanan */ } }
 export const rtsPins = () => loadSt().pins
-const footer = () => el("p", "dz-foot", `© ${AUTHOR}. YMD-RTS ${L("membantu membaca RTS; selalu verifikasi ke dokumen sumber dan revisi yang berlaku.", "helps you read the RTS; always verify against the source document and the governing revision.")}`)
+const footer = () => el("p", "dz-foot", `© ${AUTHOR}. Code Finding ${L("membantu membaca RTS; selalu verifikasi ke dokumen sumber dan revisi yang berlaku.", "helps you read the RTS; always verify against the source document and the governing revision.")}`)
 // kunci pasal tersimpan: dokumen + nomor + judul + halaman (tetap sama walau indeks dibangun ulang)
 export const clauseKey = (doc, sec) => `${doc.id}|${sec.no || ""}|${sec.title || ""}|${sec.page || 0}`
 
@@ -598,7 +598,7 @@ export function mountRts(box, ctx) {
     const info = el("p", "rt-syncinfo")
     if (sy.out || sy.in) info.textContent = `${L("Sinkron terakhir", "Last sync")}: ${[sy.out ? `${L("ekspor", "export")} ${when(sy.out)}` : "", sy.in ? `${L("impor", "import")} ${when(sy.in)}${sy.inFrom ? ` (${L("dari", "from")} ${sy.inFrom})` : ""}` : ""].filter(Boolean).join(" · ")}`
     const sh = el("div", "rt-ph rt-synch"); sh.append(el("h2", null, L("Sinkron ke perangkat lain", "Sync to another device")), el("small", null, L("manual, lewat AirDrop / File", "manual, via AirDrop / Files")))
-    libBox.append(sh, syncSeg, tools, info, el("p", "dz-note", L("Ekspor paket sinkron di perangkat ini, kirim lewat AirDrop atau Simpan ke File, lalu impor berkas .zip itu di perangkat lain (iPad lain, YMD-CAL, atau YMD-RTS). Dokumen, PDF, parameter, pasal tersimpan, catatan & data proyek digabung: yang lebih baru menang, hapusan ikut. Lakukan dua arah agar kedua perangkat sama. Paket .json: sama, tanpa PDF.", "Export a sync pack on this device, send it by AirDrop or Save to Files, then import that .zip on the other device (another iPad, YMD-CAL or YMD-RTS). Documents, PDFs, parameters, saved clauses, notes and project data are merged: newer wins, deletions carry over. Do it both ways to make both devices match. The .json pack does the same without PDFs.")))
+    libBox.append(sh, syncSeg, tools, info, el("p", "dz-note", L("Ekspor paket sinkron di perangkat ini, kirim lewat AirDrop atau Simpan ke File, lalu impor berkas .zip itu di perangkat lain (iPad lain, YMD-CAL, atau Code Finding). Dokumen, PDF, parameter, pasal tersimpan, catatan & data proyek digabung: yang lebih baru menang, hapusan ikut. Lakukan dua arah agar kedua perangkat sama. Paket .json: sama, tanpa PDF.", "Export a sync pack on this device, send it by AirDrop or Save to Files, then import that .zip on the other device (another iPad, YMD-CAL or Code Finding). Documents, PDFs, parameters, saved clauses, notes and project data are merged: newer wins, deletions carry over. Do it both ways to make both devices match. The .json pack does the same without PDFs.")))
   }
 
   // ---------------------------------------------------------------- tampilan teks bersorot

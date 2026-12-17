@@ -16,5 +16,5 @@ export function stamp(d = new Date()) {
   return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} - ${p(d.getHours())}:${p(d.getMinutes())}`
 }
 export const AUTHOR = "Yan Malegi Diardi"
-export const APP = "YMD-RTS"
+export const APP = "Code Finding"                                // nama app di laporan & berkas ekspor (repo: YMD-RTS)
 export const copyright = (d) => `© ${AUTHOR} (${stamp(d)})`

@@ -25,7 +25,7 @@ export const fileStamp = (d) => { const p = (x) => String(x).padStart(2, "0"); r
 const LBL = () => ({ app: APP, suite: L("PEMBACA RTS", "RTS READER"), project: L("Proyek", "Project"), client: L("Klien", "Client"), doc: L("No. dokumen", "Document no."), rev: "Rev.", eng: L("Disusun", "Prepared"),
   chk: L("Diperiksa", "Checked"), date: L("Tanggal", "Date"), units: L("Isi", "Contents"), codes: L("Sumber", "Source"), allOk: "", notOk: "",
   param: L("Parameter", "Parameter"), value: L("Nilai", "Value"), check: L("Pemeriksaan", "Check"), ref: L("Acuan", "Reference"), dem: "Demand", cap: L("Kapasitas", "Capacity"), unit: L("Satuan", "Unit"), status: "Status",
-  combo: "", foot: L("YMD-RTS · pembaca RTS offline", "YMD-RTS · offline RTS reader"), page: L("Hal.", "Page") })
+  combo: "", foot: L(`${APP} · pembaca RTS offline`, `${APP} · offline RTS reader`), page: L("Hal.", "Page") })
 
 // o: { file, title, sub, refs, contents, metrics: [{lab, val}], tables: [{ title, note, cols, rows, align, w }], notes: [] }; P: { name, client, doc, rev, eng, chk }
 export function reportOf(o, P, now) {
@@ -63,7 +63,7 @@ export function exportBar(box, getOut, getProj) {
   bpr.innerHTML = `<span class="ic">${icoHTML("print")}</span><span><b>${L("Cetak", "Print")}</b><small>${L("dari peramban", "from browser")}</small></span>`
   ;[bx, bp, bpr].forEach((b) => { b.type = "button" })
   const busy = (b, on) => { b.disabled = on; b.classList.toggle("busy", on) }
-  const name = (o, P, now, ext) => `${APP}_${o.file}_${(P.doc || P.name || "RTS").replace(/[^\w-]+/g, "_")}_${fileStamp(now)}.${ext}`
+  const name = (o, P, now, ext) => `${APP.replace(/\s+/g, "-")}_${o.file}_${(P.doc || P.name || "RTS").replace(/[^\w-]+/g, "_")}_${fileStamp(now)}.${ext}`
   bx.onclick = () => { busy(bx, true); try { const o = getOut(), P = getProj(), now = new Date(); dl(name(o, P, now, "xlsx"), xlsxOf(o, P, now), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") } finally { busy(bx, false) } }
   bp.onclick = () => { busy(bp, true); try { const o = getOut(), P = getProj(), now = new Date(); dl(name(o, P, now, "pdf"), reportPdf(reportOf(o, P, now), LBL()), "application/pdf") } finally { busy(bp, false) } }
   bpr.onclick = () => window.print()
