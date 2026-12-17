@@ -1,6 +1,6 @@
-# YMD-RTS: Pembaca Rokan Technical Standard
+# Code Finding: Pembaca Rokan Technical Standard
 
-App web offline untuk iPad (PWA) untuk membaca, mencari, dan merangkum dokumen **Rokan Technical Standard (RTS)**. Semua dokumen dibaca dan diindeks di perangkat. Tidak ada server dan tidak ada data yang dikirim ke mana pun.
+**Code Finding** (repo `YMD-RTS`) adalah app web offline untuk iPad (PWA) untuk membaca, mencari, dan merangkum dokumen **Rokan Technical Standard (RTS)**. Semua dokumen dibaca dan diindeks di perangkat. Tidak ada server dan tidak ada data yang dikirim ke mana pun.
 
 App ini berdiri sendiri, terpisah dari kalkulator **YMD-CAL**. Mesin pencarinya sama dengan tab RTS di YMD-CAL, jadi hasil pencarian dan parameternya juga sama.
 
@@ -15,7 +15,7 @@ App ini berdiri sendiri, terpisah dari kalkulator **YMD-CAL**. Mesin pencarinya 
 | **Tersimpan** | Pasal penting yang disimpan dari panel pasal ("Simpan pasal"). Tiap pasal bisa diberi catatan, diurutkan, disalin dengan referensi, dan dibuka kembali. Data proyek (nama, klien, nomor dokumen, revisi, disiapkan, diperiksa) dipakai di kepala laporan. |
 | **Pustaka** | Impor dokumen RTS sekaligus banyak: **PDF, DOCX, XLSX, TXT**, folder yang di-zip, atau paket **.zip/.json** dari perangkat lain. Atur disiplin, jenis, dan revisi; sinkron manual ke perangkat lain lewat paket .zip. |
 
-**Ekspor ringkasan** (tab Parameter dan Tersimpan): **Excel (.xlsx)**, **PDF**, dan **Cetak**. Isinya register pasal tersimpan, parameter yang disematkan, daftar dokumen di perangkat, dan catatan. Nama berkas: `YMD-RTS_Ringkasan_<proyek>_<tanggal>`.
+**Ekspor ringkasan** (tab Parameter dan Tersimpan): **Excel (.xlsx)**, **PDF**, dan **Cetak**. Isinya register pasal tersimpan, parameter yang disematkan, daftar dokumen di perangkat, dan catatan. Nama berkas: `Code-Finding_Ringkasan_<proyek>_<tanggal>`.
 
 Lain-lain: bahasa ID/EN, tema terang/gelap, empat gaya tampilan (Stone & Ink, Raven & Poppy, **Koral & Grafit**, **Onyx & Perak**), dan tautan per tab (`#/cari`, `#/param`, `#/simpan`, `#/pustaka`).
 
@@ -27,6 +27,8 @@ Lain-lain: bahasa ID/EN, tema terang/gelap, empat gaya tampilan (Stone & Ink, Ra
 - **Grafik komposisi pustaka** (tab Pustaka): kolom per disiplin, ditumpuk per jenis dokumen (Specification / Procedure / Lainnya), dengan sakelar **Dokumen / Pasal**. Tunjuk kolom untuk rinciannya; ketuk kolom untuk menyaring disiplin itu (ketuk lagi untuk kembali ke semua).
 - **Tumpukan pemberitahuan**: sampai tiga pemberitahuan bertumpuk di bawah layar. Tunjuk atau ketuk tumpukan untuk membukanya menjadi daftar; selama terbuka, pemberitahuan tidak hilang sendiri.
 - **Suara antarmuka** (Web Audio, tanpa berkas audio): **mati secara bawaan**. Nyalakan lewat ⌘K → "Suara antarmuka: hidup". Bunyi pendek saat menyimpan/menetapkan, menghapus, selesai impor, dan saat geser terkonfirmasi.
+
+**Merek Code Finding** (`js/brand.js` + `css/brand.css`): lambang berupa baris kode dan kaca pembesar. Di dalam lensa, baris kode tampak diperbesar. Lensa mengikuti penunjuk (mouse/pena), dan saat app dibuka atau merek diketuk, lensa memindai baris lalu berhenti di satu baris yang menyala, sementara kata "Finding" mendapat sorotan yang sama dengan kata kueri di hasil pencarian. Huruf "Code Finding" terangkat sedikit di dekat penunjuk. Warna lambang ikut keempat gaya tampilan; ikon Layar Utama memakai versi tembaga. Nama app di judul tab, ikon Layar Utama, catatan kaki, serta kop dan nama berkas laporan juga "Code Finding". Alamat situs, repo, data di perangkat, dan format paket sinkron tidak berubah.
 
 **Tampilan**: huruf sistem perangkat (SF Pro di iPad) dan kontrol bergaya GitHub Primer: tombol 36 px bersudut 6 px dengan garis 1 px, segmen pilihan dengan "kenop" terang, tab bergaris bawah dengan penghitung pil, kotak centang yang tergambar saat dicentang, dan kerangka memuat. Warna tema tetap sama. Semua gaya ini ada di `css/primer.css`, berkas yang sama persis dengan YMD-CAL.
 
@@ -90,7 +92,7 @@ Folder RTS dari komputer juga bisa di-zip lalu diimpor sekaligus; isi `.zip` bia
 
 ### Dengan YMD-CAL
 
-YMD-CAL memakai format paket yang sama (tab **RTS** → **Pustaka**), jadi pustaka dan parameter bisa disinkronkan antara kedua app. Parameter yang ditetapkan di YMD-RTS langsung dipakai pemeriksaan "Persyaratan RTS" di modul Desain YMD-CAL. Pasal tersimpan dan data proyek ikut tersimpan di YMD-CAL, walau tidak ditampilkan di sana, agar tidak hilang saat disinkronkan kembali.
+YMD-CAL memakai format paket yang sama (tab **RTS** → **Pustaka**), jadi pustaka dan parameter bisa disinkronkan antara kedua app. Parameter yang ditetapkan di Code Finding langsung dipakai pemeriksaan "Persyaratan RTS" di modul Desain YMD-CAL. Pasal tersimpan dan data proyek ikut tersimpan di YMD-CAL, walau tidak ditampilkan di sana, agar tidak hilang saat disinkronkan kembali.
 
 ## Struktur
 
@@ -99,6 +101,7 @@ index.html              kerangka app + CSP
 manifest.webmanifest    data PWA (nama, ikon, warna)
 sw.js                   service worker: cache offline (daftar berkas + VERSION)
 js/app.js               shell: header, bahasa, tema, daftar SW, pemberitahuan versi baru, isi palet ⌘K
+js/brand.js             merek Code Finding: lambang baris kode + kaca pembesar dan tulisan yang interaktif
 js/bencho.js            blok bencho.dev (MIT): geser untuk konfirmasi, meter penyimpanan, grafik bertumpuk, tumpukan pemberitahuan, suara
 js/cmdk.js              palet perintah ⌘K (dialog bawaan, ARIA combobox, skor pencarian, riwayat); sama dengan YMD-CAL
 js/rts_ui.js            tampilan: Cari, Parameter, Tersimpan, Pustaka, ringkasan ekspor
@@ -108,9 +111,9 @@ js/rts_viewer.js        penampil halaman PDF
 js/ui.js, js/core.js    bantu tampilan, ekspor (Excel/PDF/Cetak), bahasa, format angka
 js/pdf.js, js/xlsx.js   penulis PDF dan XLSX tanpa pustaka luar
 js/vendor/              pdf.js 4.10.38 (legacy build); LICENSE-bencho.txt (MIT, blok bencho.dev)
-css/                    token warna, dasar, komponen, tema; primer.css (bentuk kontrol & huruf sistem); bencho.css (blok bencho.dev); coral.css (gaya Koral & Grafit); onyx.css (gaya Onyx & Perak, dimuat terakhir)
+css/                    token warna, dasar, komponen, tema; primer.css (bentuk kontrol & huruf sistem); bencho.css (blok bencho.dev); brand.css (merek Code Finding); coral.css (gaya Koral & Grafit); onyx.css (gaya Onyx & Perak, dimuat terakhir)
 assets/fonts/           Instrument Sans & Barlow Condensed (gaya Koral & Grafit), Instrument Serif & Inter (gaya Onyx & Perak), woff2
-icons/                  logo dan ikon app
+icons/                  logo.svg (lambang Code Finding) dan ikon app PNG (Layar Utama, maskable)
 tests/                  uji di peramban
 tools/build_sw.py       perbarui daftar berkas & VERSION di sw.js
 ```
@@ -145,6 +148,6 @@ Settings → Pages → Source: **Deploy from a branch** → Branch **main**, fol
 
 ## Catatan
 
-YMD-RTS membantu membaca RTS. Selalu periksa kembali terhadap dokumen sumber dan revisi yang berlaku serta Design Basis proyek.
+Code Finding membantu membaca RTS. Selalu periksa kembali terhadap dokumen sumber dan revisi yang berlaku serta Design Basis proyek.
 
 © Yan Malegi Diardi

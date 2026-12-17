@@ -1,39 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="YMD-RTS">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Code Finding">
 <defs>
- <clipPath id="sq"><rect width="1024" height="1024" rx="230"/></clipPath>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E1915"/><stop offset=".6" stop-color="#14100E"/><stop offset="1" stop-color="#0C0A09"/></linearGradient>
- <radialGradient id="gTeal" cx=".12" cy=".1" r=".75"><stop offset="0" stop-color="#3F8A63" stop-opacity=".8"/><stop offset="1" stop-color="#3F8A63" stop-opacity="0"/></radialGradient>
- <radialGradient id="gCopper" cx=".95" cy="1" r=".78"><stop offset="0" stop-color="#E0894A" stop-opacity=".9"/><stop offset=".5" stop-color="#B8582F" stop-opacity=".35"/><stop offset="1" stop-color="#B8582F" stop-opacity="0"/></radialGradient>
- <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".30"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".10"/></linearGradient>
- <linearGradient id="rim" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".14"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".45"/></linearGradient>
- <linearGradient id="lens" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFF1CF" stop-opacity=".97"/><stop offset=".4" stop-color="#F5BE6A" stop-opacity=".95"/><stop offset=".78" stop-color="#D9773A" stop-opacity=".96"/><stop offset="1" stop-color="#A84A22" stop-opacity=".98"/></linearGradient>
- <linearGradient id="handle" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5BE6A"/><stop offset="1" stop-color="#8E3D1C"/></linearGradient>
- <filter id="b26" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="26"/></filter>
- <filter id="b8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+<linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E2823"/><stop offset="1" stop-color="#100E0C"/></linearGradient>
+<radialGradient id="glow" cx="0.92" cy="0.95" r="0.75"><stop offset="0" stop-color="#E8A24A" stop-opacity="0.38"/><stop offset="1" stop-color="#E8A24A" stop-opacity="0"/></radialGradient>
+<clipPath id="lc"><circle cx="34" cy="32" r="9.5"/></clipPath>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.2" flood-color="#000" flood-opacity="0.45"/></filter>
 </defs>
-<g clip-path="url(#sq)">
- <rect width="1024" height="1024" fill="url(#bg)"/>
- <rect width="1024" height="1024" fill="url(#gTeal)"/>
- <rect width="1024" height="1024" fill="url(#gCopper)"/>
- <!-- lembar dokumen kaca dengan sudut terlipat -->
- <path d="M262 190 H590 L742 342 V812 A40 40 0 0 1 702 852 H262 A40 40 0 0 1 222 812 V230 A40 40 0 0 1 262 190 Z" fill="#000" opacity=".4" transform="translate(0 30)" filter="url(#b26)"/>
- <path d="M262 190 H590 L742 342 V812 A40 40 0 0 1 702 852 H262 A40 40 0 0 1 222 812 V230 A40 40 0 0 1 262 190 Z" fill="url(#glass)" stroke="url(#rim)" stroke-width="6"/>
- <path d="M590 190 V302 A40 40 0 0 0 630 342 H742" fill="#FFFFFF" fill-opacity=".16" stroke="url(#rim)" stroke-width="6" stroke-linejoin="round"/>
- <!-- baris teks pasal -->
- <g fill="#FFFFFF" fill-opacity=".62">
-  <rect x="292" y="262" width="210" height="30" rx="15"/>
-  <rect x="292" y="356" width="370" height="22" rx="11" fill-opacity=".38"/>
-  <rect x="292" y="410" width="330" height="22" rx="11" fill-opacity=".38"/>
-  <rect x="292" y="464" width="250" height="22" rx="11" fill-opacity=".38"/>
-  <rect x="292" y="560" width="150" height="22" rx="11" fill-opacity=".38"/>
-  <rect x="292" y="614" width="120" height="22" rx="11" fill-opacity=".38"/>
- </g>
- <!-- kaca pembesar tembaga dengan tanda pasal -->
- <circle cx="612" cy="636" r="176" fill="#000" opacity=".45" transform="translate(10 30)" filter="url(#b26)"/>
- <path d="M738 762 L868 892" stroke="url(#handle)" stroke-width="74" stroke-linecap="round"/>
- <circle cx="612" cy="636" r="168" fill="url(#lens)"/>
- <circle cx="612" cy="636" r="168" fill="none" stroke="#FFF5DD" stroke-opacity=".75" stroke-width="10"/>
- <ellipse cx="560" cy="560" rx="78" ry="40" fill="#FFFFFF" opacity=".35" transform="rotate(-35 560 560)" filter="url(#b8)"/>
- <text x="612" y="712" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="230" font-weight="700" fill="#3A1A0B" fill-opacity=".88">§</text>
+<rect width="64" height="64" rx="15" fill="url(#t)"/><rect width="64" height="64" rx="15" fill="url(#glow)"/>
+<g transform="translate(0 0) scale(1)">
+<g><rect x="11" y="12" width="18" height="4" rx="2" fill="rgba(250,244,236,0.42)"/><rect x="17" y="21" width="27" height="4" rx="2" fill="rgba(250,244,236,0.42)"/><rect x="17" y="30" width="21" height="4" rx="2" fill="#E8A24A"/><rect x="23" y="39" width="22" height="4" rx="2" fill="rgba(250,244,236,0.42)"/><rect x="17" y="48" width="15" height="4" rx="2" fill="rgba(250,244,236,0.42)"/></g>
+<g clip-path="url(#lc)"><circle cx="34" cy="32" r="11" fill="rgba(255,255,255,0.10)"/><g transform="translate(34 32) scale(1.5) translate(-34 -32)"><rect x="11" y="12" width="18" height="4" rx="2" fill="#FFFAF2"/><rect x="17" y="21" width="27" height="4" rx="2" fill="#FFFAF2"/><rect x="17" y="30" width="21" height="4" rx="2" fill="#E8A24A"/><rect x="23" y="39" width="22" height="4" rx="2" fill="#FFFAF2"/><rect x="17" y="48" width="15" height="4" rx="2" fill="#FFFAF2"/></g></g>
+<g transform="translate(34 32)" filter="url(#sh)"><line x1="7.6" y1="7.6" x2="14.5" y2="14.5" stroke="#E8A24A" stroke-width="4.4" stroke-linecap="round"/><circle r="11" fill="none" stroke="#E8A24A" stroke-width="2.6"/><path d="M-6.2 -3.6 A7.4 7.4 0 0 1 -2.6 -6.6" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.4" stroke-linecap="round"/></g>
 </g>
 </svg>
