@@ -28,6 +28,8 @@ Lain-lain: bahasa ID/EN, tema terang/gelap, empat gaya tampilan (Stone & Ink, Ra
 - **Tumpukan pemberitahuan**: sampai tiga pemberitahuan bertumpuk di bawah layar. Tunjuk atau ketuk tumpukan untuk membukanya menjadi daftar; selama terbuka, pemberitahuan tidak hilang sendiri.
 - **Suara antarmuka** (Web Audio, tanpa berkas audio): **mati secara bawaan**. Nyalakan lewat ⌘K → "Suara antarmuka: hidup". Bunyi pendek saat menyimpan/menetapkan, menghapus, selesai impor, dan saat geser terkonfirmasi.
 
+**Figur garis Hairline** (`js/figure.js` + `css/figure.css`, pustaka `@lucasmarkes/hairline` 0.5.1 berlisensi MIT di `js/vendor/hairline.mjs`, hanya tiga figur yang dipakai): gambar garis isometrik yang menjawab jari atau pointer. Di kepala tab ada **kaca pembesar di atas lembar bergaris**: geser jari di atasnya dan baris di bawah kaca ikut terbaca. Saat pustaka masih kosong, ikon buku diganti **baki berkas dokumen**: berkas di bawah jari berdiri, dan tombol panah berpindah berkas. Warnanya diambil dari token tema, jadi ikut keempat gaya serta terang/gelap. Gerak berhenti saat figur tidak terlihat dan mati bila perangkat meminta *kurangi gerak*.
+
 **Merek Code Finding** (`js/brand.js` + `css/brand.css`): lambang berupa baris kode dan kaca pembesar. Di dalam lensa, baris kode tampak diperbesar. Lensa mengikuti penunjuk (mouse/pena), dan saat app dibuka atau merek diketuk, lensa memindai baris lalu berhenti di satu baris yang menyala, sementara kata "Finding" mendapat sorotan yang sama dengan kata kueri di hasil pencarian. Huruf "Code Finding" terangkat sedikit di dekat penunjuk. Warna lambang ikut keempat gaya tampilan; ikon Layar Utama memakai versi tembaga. Nama app di judul tab, ikon Layar Utama, catatan kaki, serta kop dan nama berkas laporan juga "Code Finding". Alamat situs, repo, data di perangkat, dan format paket sinkron tidak berubah.
 
 **Tampilan**: huruf sistem perangkat (SF Pro di iPad) dan kontrol bergaya GitHub Primer: tombol 36 px bersudut 6 px dengan garis 1 px, segmen pilihan dengan "kenop" terang, tab bergaris bawah dengan penghitung pil, kotak centang yang tergambar saat dicentang, dan kerangka memuat. Warna tema tetap sama. Semua gaya ini ada di `css/primer.css`, berkas yang sama persis dengan YMD-CAL.
@@ -94,7 +96,7 @@ Folder RTS dari komputer juga bisa di-zip lalu diimpor sekaligus; isi `.zip` bia
 
 YMD-CAL memakai format paket yang sama (tab **Code Finding** → **Pustaka**), jadi pustaka dan parameter bisa disinkronkan antara kedua app. Parameter yang ditetapkan di Code Finding langsung dipakai pemeriksaan "Persyaratan RTS" di modul Desain YMD-CAL. Pasal tersimpan dan data proyek ikut tersimpan di YMD-CAL, walau tidak ditampilkan di sana, agar tidak hilang saat disinkronkan kembali.
 
-Tab RTS di YMD-CAL juga bernama **Code Finding**, dengan lambang yang sama. Berkas yang **sama persis** di kedua repo (ubah di keduanya): `js/rts.js`, `js/cmdk.js`, `css/primer.css`, `js/bencho.js`, `css/bencho.css`, `js/brand.js`, `css/brand.css`, `css/coral.css`, `css/onyx.css`, dan `tests/suite_bencho.js`. Kunci suara antarmuka diatur per app (`setSoundKey`): `ymdrts.sound` di sini, `ymd.sound` di YMD-CAL.
+Tab RTS di YMD-CAL juga bernama **Code Finding**, dengan lambang yang sama. Berkas yang **sama persis** di kedua repo (ubah di keduanya): `js/rts.js`, `js/cmdk.js`, `css/primer.css`, `js/bencho.js`, `css/bencho.css`, `js/brand.js`, `css/brand.css`, `css/coral.css`, `css/onyx.css`, `js/figure.js`, `css/figure.css`, `js/vendor/hairline.mjs`, `tests/suite_bencho.js`, dan `tests/suite_figure.js`. Kunci suara antarmuka diatur per app (`setSoundKey`): `ymdrts.sound` di sini, `ymd.sound` di YMD-CAL.
 
 ## Struktur
 
@@ -105,6 +107,7 @@ sw.js                   service worker: cache offline (daftar berkas + VERSION)
 js/app.js               shell: header, bahasa, tema, daftar SW, pemberitahuan versi baru, isi palet ⌘K
 js/brand.js             merek Code Finding: lambang baris kode + kaca pembesar dan tulisan yang interaktif
 js/bencho.js            blok bencho.dev (MIT): geser untuk konfirmasi, meter penyimpanan, grafik bertumpuk, tumpukan pemberitahuan, suara
+js/figure.js            figur garis Hairline (kaca pembesar, baki berkas): label dua bahasa, pembersihan figur yang lepas dari halaman
 js/cmdk.js              palet perintah ⌘K (dialog bawaan, ARIA combobox, skor pencarian, riwayat); sama dengan YMD-CAL
 js/rts_ui.js            tampilan: Cari, Parameter, Tersimpan, Pustaka, ringkasan ekspor
 js/rts.js               mesin RTS (fungsi murni): sinonim, nilai teknis, pemecah pasal, indeks BM25, parameter
@@ -112,11 +115,12 @@ js/rts_store.js         IndexedDB + impor PDF/DOCX/XLSX/TXT, paket JSON & paket 
 js/rts_viewer.js        penampil halaman PDF
 js/ui.js, js/core.js    bantu tampilan, ekspor (Excel/PDF/Cetak), bahasa, format angka
 js/pdf.js, js/xlsx.js   penulis PDF dan XLSX tanpa pustaka luar
-js/vendor/              pdf.js 4.10.38 (legacy build); LICENSE-bencho.txt (MIT, blok bencho.dev)
-css/                    token warna, dasar, komponen, tema; primer.css (bentuk kontrol & huruf sistem); bencho.css (blok bencho.dev); brand.css (merek Code Finding); coral.css (gaya Koral & Grafit); onyx.css (gaya Onyx & Perak, dimuat terakhir)
+js/vendor/              pdf.js 4.10.38 (legacy build); hairline.mjs (@lucasmarkes/hairline 0.5.1, MIT, tiga figur); LICENSE-bencho.txt, LICENSE-hairline.txt
+css/                    token warna, dasar, komponen, tema; primer.css (bentuk kontrol & huruf sistem); bencho.css (blok bencho.dev); brand.css (merek Code Finding); figure.css (palet & tata letak figur Hairline); coral.css (gaya Koral & Grafit); onyx.css (gaya Onyx & Perak, dimuat terakhir)
 assets/fonts/           Instrument Sans & Barlow Condensed (gaya Koral & Grafit), Instrument Serif & Inter (gaya Onyx & Perak), woff2
 icons/                  logo.svg (lambang Code Finding) dan ikon app PNG (Layar Utama, maskable)
 tests/                  uji di peramban
+CLAUDE.md, .claude/     petunjuk kerja & referensi desain untuk Claude (plugin Hallmark, Unslop, Astryx, 21st.dev; skill Hairline)
 tools/build_sw.py       perbarui daftar berkas & VERSION di sw.js
 ```
 
@@ -129,7 +133,7 @@ python3 -m http.server 8620
 ```
 
 - App: `http://127.0.0.1:8620/`
-- Uji: `http://127.0.0.1:8620/tests/run.html` (mesin RTS, paket ZIP, penggabungan sinkron, ekspor, blok bencho; harus semua lolos)
+- Uji: `http://127.0.0.1:8620/tests/run.html` (mesin RTS, paket ZIP, penggabungan sinkron, ekspor, blok bencho, figur Hairline; harus semua lolos)
 - `?nosw` di alamat mematikan service worker dan menghapus cache `ymd-rts-*` (untuk pengembangan).
 
 Setelah mengubah berkas app, perbarui daftar cache:
@@ -146,7 +150,21 @@ Settings → Pages → Source: **Deploy from a branch** → Branch **main**, fol
 
 - **pdf.js** (Mozilla): Apache License 2.0, lihat `js/vendor/LICENSE-pdfjs.txt`.
 - **bencho.dev** (Lorenzo Cabra): blok gratis & suara, MIT License, lihat `js/vendor/LICENSE-bencho.txt`. Hanya blok gratis yang dipakai, ditulis ulang ke vanilla JS.
+- **Hairline** (Lucas Marques): `@lucasmarkes/hairline` 0.5.1, MIT License, lihat `js/vendor/LICENSE-hairline.txt`. Skill `hairline-create` dan `hairline-adopt` di `.claude/skills/` juga MIT (`.claude/skills/LICENSE-hairline.txt`).
 - **Instrument Serif, Instrument Sans, Inter, Barlow Condensed**: SIL Open Font License 1.1, lihat `assets/fonts/OFL.txt`.
+
+## Referensi desain untuk Claude
+
+Lima referensi dipasang untuk Claude Code di repo ini (lihat `CLAUDE.md`):
+
+- `.claude/settings.json` mendaftarkan marketplace plugin dan menyalakan **Hallmark** (`nutlope/hallmark`), **Unslop** (`heydamir/unslop`), **Astryx** (`meta/astryx`), dan **21st.dev** (`21st-dev/magic-mcp`, termasuk server MCP `https://21st.dev/api/mcp`). Saat membuka repo ini, Claude Code menawarkan pemasangannya. MCP 21st.dev perlu masuk sekali lewat `/mcp` (OAuth); tidak ada kunci API di repo.
+- `.claude/skills/hairline-create` dan `hairline-adopt` (dari `lucasmarkes/hairline`, MIT) untuk membuat figur Hairline baru.
+- Astryx dan 21st.dev hanya rujukan pola: hasilnya React/Tailwind, jadi selalu diterjemahkan ke HTML/CSS/JS vanilla tanpa menambah framework.
+
+Hasil audit dengan referensi ini (Desember 2026):
+
+- **Hallmark** (`sloplint`, render 1280–1920 px dan 375 px): 0 FAIL. Warna literal di `css/primer.css`, `css/coral.css`, `css/onyx.css`, dan `css/brand.css` diangkat ke token tema; jarak px mentah di `css/primer.css` dan `css/bencho.css` diganti token `--space-*` (nilainya sama, tampilan tidak berubah); tombol nonaktif kini juga memakai kursor *not-allowed*; lebar palet ⌘K dan tumpukan pemberitahuan tidak lagi memakai `100vw`; centang kotak tidak lagi memantul. Sengaja dibiarkan: animasi tinggi pada batang grafik, cincin sorot, dan pemberitahuan blok bencho (mengganti dengan `transform` merusak sudut membulat batang pendek; semuanya mati saat *kurangi gerak*), ubin ringkasan setinggi 106 px (memang ubin), dan figur garis Hairline (diminta).
+- **Unslop**: slop ringan, jadi mode polish. Tidak ada label kapital berjarak, tanda seru, `transition: all`, emoji sebagai ikon, atau gradasi ungu. Gradasi perak dan kilau tepi gaya Onyx dipertahankan karena bagian dari gaya yang dipilih dan tetap dalam satu warna netral.
 
 ## Catatan
 
