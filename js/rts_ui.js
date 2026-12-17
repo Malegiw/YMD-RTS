@@ -100,9 +100,9 @@ export function mountRts(box, ctx) {
   const meta = el("div", "rt-hero-meta")
   const m1 = el("span"); m1.append(ico("lock"), el("span", null, L("Hanya di perangkat ini, offline", "This device only, offline")))
   meta.append(m1, el("span", null, "PDF, DOCX, XLSX"), el("span", null, L("Sinonim ID ↔ EN", "ID ↔ EN synonyms")))
-  hx.append(el("h1", null, L("Cari persyaratan RTS", "Find RTS requirements")),
-    el("p", null, L("Rokan Technical Standard. Tanya bebas dalam bahasa Indonesia atau Inggris. Hasil menunjuk dokumen, pasal & halaman; nilai bisa ditetapkan, pasal penting disimpan, lalu diekspor.",
-      "Rokan Technical Standard. Ask in Indonesian or English. Results point to the document, clause & page; values can be pinned, key clauses saved, then exported.")), meta)
+  hx.append(el("h1", null, L("Cari persyaratan code", "Find code requirements")),
+    el("p", null, L("Temukan persyaratan dari code yang berlaku, lengkap dengan dokumen, pasal, dan halamannya. Tanya dalam bahasa Indonesia atau Inggris.",
+      "Find the requirements of the governing codes, with the document, clause and page. Ask in Indonesian or English.")), meta)
   heroT.append(hx)
   const tiles = {}
   const mkTile = (id, icon, label, go) => {
