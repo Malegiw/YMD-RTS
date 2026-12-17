@@ -34,3 +34,7 @@
   .rt-svc { break-inside: avoid; }
   .rt-svc-note { border: 0; padding: 0; resize: none; }
 }
+
+/* bilah tab yang menempel di bawah kepala: latar penuh (Primer membuat .rt-tabs transparan) dan celah 8 px di atasnya ikut tertutup,
+   supaya isi halaman tidak tembus di belakang tab saat digulir */
+.rt-tabs-wrap { background: var(--color-paper); box-shadow: 0 -8px 0 0 var(--color-paper); }
