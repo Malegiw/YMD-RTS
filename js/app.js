@@ -1,4 +1,4 @@
-// Kerangka YMD-RTS: satu halaman pembaca RTS, bahasa Indonesia/Inggris, tema terang/gelap/otomatis, gaya tampilan (Stone & Ink / Raven & Poppy / Koral & Grafit),
+// Kerangka YMD-RTS: satu halaman pembaca RTS, bahasa Indonesia/Inggris, tema terang/gelap/otomatis, gaya tampilan (Stone & Ink / Raven & Poppy / Koral & Grafit / Onyx & Perak),
 // pemasangan offline (service worker). Isi halaman dari js/rts_ui.js; tab aktif ada di hash (#/cari, #/param, #/simpan, #/pustaka).
 import { mountRts } from "./rts_ui.js"
 import { mountPalette, paletteTrigger } from "./cmdk.js"
@@ -20,7 +20,7 @@ const SHELL = {
   title: { id: "Pembaca RTS", en: "RTS reader" },
   offlineOk: { id: "Siap offline", en: "Offline ready" }, newVer: { id: "Versi baru siap.", en: "A new version is ready." }, reload: { id: "Muat ulang", en: "Reload" },
   themeTip: { id: "Tema: otomatis / terang / gelap", en: "Theme: auto / light / dark" },
-  skinTip: { id: "Gaya tampilan: Stone & Ink / Raven & Poppy / Koral & Grafit", en: "Style: Stone & Ink / Raven & Poppy / Coral & Graphite" }, skinNow: { id: "Gaya tampilan: ", en: "Style: " },
+  skinTip: { id: "Gaya tampilan: Stone & Ink / Raven & Poppy / Koral & Grafit / Onyx & Perak", en: "Style: Stone & Ink / Raven & Poppy / Coral & Graphite / Onyx & Silver" }, skinNow: { id: "Gaya tampilan: ", en: "Style: " },
   fail: { id: "Gagal memuat", en: "Could not load" },
   cmd: { id: "Cari…", en: "Search…" }, cmdAria: { id: "Palet perintah: lompat ke tab, dokumen & aksi", en: "Command palette: jump to tabs, documents & actions" },
   cmdPh: { id: "Cari tab, dokumen RTS, aksi…", en: "Search tabs, RTS documents, actions…" }, cmdEmpty: { id: "Tidak ada yang cocok", en: "No matches" },
@@ -39,11 +39,12 @@ const THEME_ICO = {
   dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>',
 }
 let theme = store.get("ymdrts.theme", "auto")                 // auto | light | dark
-const SKIN_NAME = { stone: "Stone & Ink", poppy: "Raven & Poppy", coral: "Koral & Grafit" }
+const SKIN_NAME = { stone: "Stone & Ink", poppy: "Raven & Poppy", coral: "Koral & Grafit", onyx: "Onyx & Perak" }
 let skin = store.get("ymdrts.skin", "stone"); if (!SKIN_NAME[skin]) skin = "stone"
 const SKIN_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5" fill="currentColor"/></svg>'
-const PAPER = { stone: ["#FAF9F6", "#161311"], poppy: ["#E4F0F9", "#0B0707"], coral: ["#FFFFFF", "#141317"] }      // warna bilah status = kertas tiap tema (terang, gelap)
-const dark = () => theme === "dark" || (theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches)
+const PAPER = { stone: ["#FAF9F6", "#161311"], poppy: ["#E4F0F9", "#0B0707"], coral: ["#FFFFFF", "#141317"], onyx: ["#FFFFFF", "#000000"] }      // warna bilah status = kertas tiap tema (terang, gelap)
+// Onyx & Perak berwatak gelap: "otomatis" selalu gelap; "terang" tetap bisa dipilih
+const dark = () => theme === "dark" || (theme === "auto" && (skin === "onyx" || matchMedia("(prefers-color-scheme: dark)").matches))
 function applyTheme() {
   const de = document.documentElement
   de.dataset.theme = dark() ? "dark" : "light"

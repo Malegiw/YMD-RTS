@@ -17,7 +17,7 @@ App ini berdiri sendiri, terpisah dari kalkulator **YMD-CAL**. Mesin pencarinya 
 
 **Ekspor ringkasan** (tab Parameter dan Tersimpan): **Excel (.xlsx)**, **PDF**, dan **Cetak**. Isinya register pasal tersimpan, parameter yang disematkan, daftar dokumen di perangkat, dan catatan. Nama berkas: `YMD-RTS_Ringkasan_<proyek>_<tanggal>`.
 
-Lain-lain: bahasa ID/EN, tema terang/gelap, tiga gaya tampilan (Stone & Ink, Raven & Poppy, **Koral & Grafit**), dan tautan per tab (`#/cari`, `#/param`, `#/simpan`, `#/pustaka`).
+Lain-lain: bahasa ID/EN, tema terang/gelap, empat gaya tampilan (Stone & Ink, Raven & Poppy, **Koral & Grafit**, **Onyx & Perak**), dan tautan per tab (`#/cari`, `#/param`, `#/simpan`, `#/pustaka`).
 
 **Palet perintah ⌘K**: tombol "Cari…" di header, atau ⌘K / Ctrl+K pada keyboard iPad, membuka satu kotak untuk berpindah tab, membuka dokumen RTS langsung ke PDF-nya, dan menjalankan aksi (tema, gaya, bahasa, cetak). Ketik pertanyaan lalu pilih "Cari di RTS" untuk mencari di tab Cari. Panah atas/bawah, Enter, Esc. Lima pilihan terakhir diingat di perangkat (`ymdrts.cmd.recent`). Tombol "/" tetap memfokuskan kotak cari RTS.
 
@@ -31,6 +31,8 @@ Lain-lain: bahasa ID/EN, tema terang/gelap, tiga gaya tampilan (Stone & Ink, Rav
 **Tampilan**: huruf sistem perangkat (SF Pro di iPad) dan kontrol bergaya GitHub Primer: tombol 36 px bersudut 6 px dengan garis 1 px, segmen pilihan dengan "kenop" terang, tab bergaris bawah dengan penghitung pil, kotak centang yang tergambar saat dicentang, dan kerangka memuat. Warna tema tetap sama. Semua gaya ini ada di `css/primer.css`, berkas yang sama persis dengan YMD-CAL.
 
 **Gaya Koral & Grafit** (tombol gaya di header, atau ⌘K → Gaya tampilan): aksen koral, tinta grafit di atas putih, judul huruf sempit besar (Barlow Condensed), tombol berbentuk pil, dan kartu koral muda bersudut besar. Gayanya diadaptasi dari salesmore.pl, tetapi logo, gambar, dan huruf situs itu tidak dipakai. Semua aturannya ada di `css/coral.css`, khusus YMD-RTS, dimuat setelah `primer.css` dan hanya berlaku saat `data-scheme="coral"`. Jadi YMD-CAL tidak terpengaruh.
+
+**Gaya Onyx & Perak**: latar hitam pekat dengan tinta hampir putih, judul besar berhuruf serif (Instrument Serif), judul bagian sans tipis dengan gradasi perak (Inter), kartu gelap bersudut 24 px dengan garis rambut dan kilau di tepi atas, tombol bersudut 16 px, kepala yang mengabur, serta aksen biru/ungu/hijau pada meter dan grafik. Gayanya diadaptasi dari resend.com, tetapi logo, gambar, dan huruf situs itu tidak dipakai; kedua huruf penggantinya (OFL) sudah ada di app. Gaya ini berwatak gelap: tema *otomatis* selalu gelap, sedangkan tema *terang* memberi versi kertas putih. Aturannya ada di `css/onyx.css` (khusus YMD-RTS, `data-scheme="onyx"`).
 
 ## Pakai di iPad
 
@@ -106,8 +108,8 @@ js/rts_viewer.js        penampil halaman PDF
 js/ui.js, js/core.js    bantu tampilan, ekspor (Excel/PDF/Cetak), bahasa, format angka
 js/pdf.js, js/xlsx.js   penulis PDF dan XLSX tanpa pustaka luar
 js/vendor/              pdf.js 4.10.38 (legacy build); LICENSE-bencho.txt (MIT, blok bencho.dev)
-css/                    token warna, dasar, komponen, tema; primer.css (bentuk kontrol & huruf sistem); bencho.css (blok bencho.dev); coral.css (gaya Koral & Grafit, dimuat terakhir)
-assets/fonts/           Instrument Sans & Barlow Condensed (dipakai gaya Koral & Grafit), Instrument Serif, Inter (woff2)
+css/                    token warna, dasar, komponen, tema; primer.css (bentuk kontrol & huruf sistem); bencho.css (blok bencho.dev); coral.css (gaya Koral & Grafit); onyx.css (gaya Onyx & Perak, dimuat terakhir)
+assets/fonts/           Instrument Sans & Barlow Condensed (gaya Koral & Grafit), Instrument Serif & Inter (gaya Onyx & Perak), woff2
 icons/                  logo dan ikon app
 tests/                  uji di peramban
 tools/build_sw.py       perbarui daftar berkas & VERSION di sw.js
