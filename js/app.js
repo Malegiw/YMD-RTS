@@ -1,4 +1,4 @@
-// Kerangka YMD-RTS: satu halaman pembaca RTS, bahasa Indonesia/Inggris, tema terang/gelap/otomatis, gaya tampilan (Stone & Ink / Raven & Poppy / Koral & Grafit / Onyx & Perak),
+// Kerangka Code Finding (repo YMD-RTS): satu halaman pembaca RTS, bahasa Indonesia/Inggris, tema terang/gelap/otomatis, gaya tampilan (Stone & Ink / Raven & Poppy / Koral & Grafit / Onyx & Perak),
 // pemasangan offline (service worker). Isi halaman dari js/rts_ui.js; tab aktif ada di hash (#/cari, #/param, #/simpan, #/pustaka).
 import { mountRts } from "./rts_ui.js"
 import { mountPalette, paletteTrigger } from "./cmdk.js"
@@ -6,6 +6,7 @@ import { ico } from "./icons.js"
 import { listDocs, fileIds, getFile } from "./rts_store.js"
 import { openPdf } from "./rts_viewer.js"
 import { toast as stackToast, soundOn, setSound } from "./bencho.js"
+import { mountBrand, BRAND } from "./brand.js"
 const $ = (s) => document.querySelector(s)
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e }
 const store = {
@@ -57,6 +58,9 @@ function applyTheme() {
 }
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (theme === "auto") applyTheme() })
 
+// ---------------------------------------------------------------- merek (lambang & tulisan Code Finding yang interaktif, js/brand.js)
+mountBrand($(".brand"))
+
 // ---------------------------------------------------------------- halaman
 function draw() {
   applyTheme()
@@ -64,7 +68,7 @@ function draw() {
   $("#sub").textContent = S("sub")
   const ct = $(".cmd-trig"); if (ct) { ct.querySelector("span").textContent = S("cmd"); ct.setAttribute("aria-label", S("cmdAria")) }
   document.documentElement.lang = lang
-  document.title = `${S("title")} · YMD-RTS`
+  document.title = `${S("title")} · ${BRAND}`
   const app = $("#app"); app.textContent = ""
   const box = el("div"); app.append(box)
   try { mountRts(box, { lang }) } catch (e) { app.textContent = ""; app.append(el("div", "err", `${S("fail")} (${e.message})`)) }

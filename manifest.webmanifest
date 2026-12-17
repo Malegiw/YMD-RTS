@@ -1,6 +1,6 @@
 {
-  "name": "YMD-RTS: Pembaca Rokan Technical Standard",
-  "short_name": "YMD-RTS",
+  "name": "Code Finding: Pembaca Rokan Technical Standard",
+  "short_name": "Code Finding",
   "description": "Pembaca Rokan Technical Standard (RTS): impor, cari, tetapkan nilai, simpan pasal, ekspor. Berjalan offline di iPad.",
   "start_url": "./",
   "scope": "./",

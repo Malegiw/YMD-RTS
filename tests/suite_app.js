@@ -1,9 +1,11 @@
-// Kelompok uji aplikasi YMD-RTS: bahasa & format, kunci pasal tersimpan, ekspor Excel (.xlsx = ZIP) dan PDF ringkasan.
+// Kelompok uji aplikasi Code Finding (YMD-RTS): bahasa & format, kunci pasal tersimpan, ekspor Excel (.xlsx = ZIP) dan PDF ringkasan.
 import { L, lang, nf, stamp } from "../js/core.js"
 import { reportOf, xlsxOf, fileStamp } from "../js/ui.js"
 import { reportPdf } from "../js/pdf.js"
 import { clauseKey } from "../js/rts_ui.js"
 import { unzip } from "../js/rts_store.js"
+import { APP } from "../js/core.js"
+import { emblem, mountBrand, BRAND, LINES, HIT } from "../js/brand.js"
 
 export async function run({ check }) {
   const truthy = (name, cond, msg) => check(name, cond ? [] : [msg || "gagal"])
@@ -24,7 +26,21 @@ export async function run({ check }) {
   const x = xlsxOf(o, P, d)
   const z = await unzip(x)
   truthy("Excel: berkas ZIP (PK) berisi workbook + 2 lembar", x[0] === 0x50 && x[1] === 0x4b && !!z["xl/workbook.xml"] && !!z["xl/worksheets/sheet2.xml"] && !z["xl/worksheets/sheet3.xml"])
-  const pdf = reportPdf(rep, { app: "YMD-RTS", suite: "PEMBACA RTS", project: "Proyek", client: "Klien", doc: "No.", rev: "Rev.", eng: "Disusun", chk: "Diperiksa", date: "Tanggal", units: "Isi", codes: "Sumber", foot: "YMD-RTS", page: "Hal.", param: "P", value: "N" })
+  const pdf = reportPdf(rep, { app: "Code Finding", suite: "PEMBACA RTS", project: "Proyek", client: "Klien", doc: "No.", rev: "Rev.", eng: "Disusun", chk: "Diperiksa", date: "Tanggal", units: "Isi", codes: "Sumber", foot: "Code Finding", page: "Hal.", param: "P", value: "N" })
   const head = new TextDecoder().decode(pdf.slice(0, 8)), all = new TextDecoder("latin1").decode(pdf)
-  truthy("PDF: %PDF, kepala halaman YMD-RTS, pembuat YMD-RTS", head.startsWith("%PDF") && all.includes("YMD-RTS") && all.includes("/Creator (YMD-RTS)") && !all.includes("YMD-CAL"))
+  truthy("PDF: %PDF, kepala halaman Code Finding, pembuat Code Finding", head.startsWith("%PDF") && all.includes("Code Finding") && all.includes("/Creator (Code Finding)") && !all.includes("YMD-CAL") && !all.includes("YMD-RTS"))
+
+  // merek Code Finding: lambang (baris kode + lensa yang bisa digerakkan) dan tulisan interaktif
+  truthy("nama app: Code Finding di laporan & merek", APP === "Code Finding" && BRAND === "Code Finding")
+  const E = emblem()
+  const hits = E.svg.querySelectorAll(".cf-lines .cf-lhit"), zl = E.svg.querySelector(".cf-zl")
+  truthy("lambang: baris kode, satu baris temuan, salinan diperbesar di dalam lensa", E.svg.querySelectorAll(".cf-lines rect").length === LINES.length && hits.length === 1 && !!zl && zl.querySelectorAll("rect").length === LINES.length && HIT < LINES.length)
+  E.place(20, 25)
+  truthy("lambang: lensa & potongan lensa pindah bersama, isi lensa diskalakan di titik lensa", E.svg.querySelector(".cf-lens").getAttribute("transform") === "translate(20.00 25.00)" && E.svg.querySelector("clipPath circle").getAttribute("cx") === "20.00" && /translate\(20\.00 25\.00\) scale\(1\.5\)/.test(zl.getAttribute("transform")))
+  E.hit(true)
+  truthy("lambang: hit(true) menandai baris ditemukan", E.svg.classList.contains("cf-found"))
+  const a = document.createElement("a"); a.className = "brand"; a.innerHTML = '<span class="logo"><img alt=""></span><span class="bt"><b>x</b><small id="subUji">sub</small></span>'
+  mountBrand(a)
+  const wm = a.querySelector(".cf-wm")
+  truthy("merek: lambang SVG menggantikan gambar, tulisan Code + Finding per huruf, keterangan tetap, label aksesibel", !a.querySelector("img") && !!a.querySelector(".logo svg.cf-mark") && wm.textContent === "CodeFinding" && a.querySelectorAll(".cf-ch").length === 11 && !!a.querySelector("#subUji") && a.getAttribute("aria-label") === "Code Finding" && wm.getAttribute("aria-hidden") === "true")
 }
