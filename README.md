@@ -105,7 +105,7 @@ index.html              kerangka app + CSP
 manifest.webmanifest    data PWA (nama, ikon, warna)
 sw.js                   service worker: cache offline (daftar berkas + VERSION)
 js/app.js               shell: header, bahasa, tema, daftar SW, pemberitahuan versi baru, isi palet ⌘K
-js/brand.js             merek Code Finding: lambang baris kode + kaca pembesar dan tulisan yang interaktif
+js/brand.js             merek Code Finding: lambang baris kode + kaca pembesar dan tulisan yang interaktif, bertanda tangan "by YMD"
 js/bencho.js            blok bencho.dev (MIT): geser untuk konfirmasi, meter penyimpanan, grafik bertumpuk, tumpukan pemberitahuan, suara
 js/figure.js            figur garis Hairline (kaca pembesar, baki berkas): label dua bahasa, pembersihan figur yang lepas dari halaman
 js/cmdk.js              palet perintah ⌘K (dialog bawaan, ARIA combobox, skor pencarian, riwayat); sama dengan YMD-CAL
