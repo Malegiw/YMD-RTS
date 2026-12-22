@@ -59,7 +59,7 @@ export function exportBar(box, getOut, getProj) {
   const h = el("div", "dz-exp-h"); h.append(el("b", null, L("Ekspor ringkasan RTS", "Export RTS summary")), el("span", "hint", L("Excel (.xlsx) dan PDF dengan hak cipta & cap waktu.", "Excel (.xlsx) and PDF with copyright & timestamp.")))
   const g = el("div", "dz-exp")
   const bx = el("button", "dz-btn xl"), bp = el("button", "dz-btn pdf"), bpr = el("button", "dz-btn ghost")
-  bx.innerHTML = `<span class="ic">▦</span><span><b>Excel</b><small>.xlsx</small></span>`; bp.innerHTML = `<span class="ic">⎙</span><span><b>PDF</b><small>${L("ringkasan", "summary")}</small></span>`
+  bx.innerHTML = `<span class="ic">${icoHTML("sheet")}</span><span><b>Excel</b><small>.xlsx</small></span>`; bp.innerHTML = `<span class="ic">${icoHTML("filepdf")}</span><span><b>PDF</b><small>${L("ringkasan", "summary")}</small></span>`
   bpr.innerHTML = `<span class="ic">${icoHTML("print")}</span><span><b>${L("Cetak", "Print")}</b><small>${L("dari peramban", "from browser")}</small></span>`
   ;[bx, bp, bpr].forEach((b) => { b.type = "button" })
   const busy = (b, on) => { b.disabled = on; b.classList.toggle("busy", on) }
