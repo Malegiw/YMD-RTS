@@ -5,6 +5,7 @@ import { reportPdf } from "../js/pdf.js"
 import { clauseKey } from "../js/rts_ui.js"
 import { unzip } from "../js/rts_store.js"
 import { APP } from "../js/core.js"
+import { setLabel } from "../js/icons.js"
 import { emblem, mountBrand, BRAND, BY, LINES, HIT } from "../js/brand.js"
 
 export async function run({ check }) {
@@ -44,4 +45,7 @@ export async function run({ check }) {
   const wm = a.querySelector(".cf-wm")
   truthy("merek: lambang SVG menggantikan gambar, tulisan Code + Finding per huruf, keterangan tetap, label aksesibel", !a.querySelector("img") && !!a.querySelector(".logo svg.cf-mark") && wm.querySelector(".cf-code").textContent + wm.querySelector(".cf-find").textContent === "CodeFinding" && a.querySelectorAll(".cf-ch").length === 11 && !!a.querySelector("#subUji") && a.getAttribute("aria-label") === "Code Finding by YMD" && wm.getAttribute("aria-hidden") === "true")
   truthy("merek: tanda tangan \"by YMD\" di belakang Finding (YMD ditebalkan)", BY === "by YMD" && wm.lastElementChild.classList.contains("cf-by") && wm.querySelector(".cf-by").textContent === "by YMD" && wm.querySelector(".cf-by-n").textContent === "YMD")
+  // label tombol: simbol di depan teks menjadi ikon garis, teksnya tetap
+  const lb = setLabel(document.createElement("button"), "📋 Tempel dari Excel")
+  truthy("label tombol: simbol di depan → ikon, teks tetap", !!lb.querySelector("svg.ico") && lb.textContent === "Tempel dari Excel" && setLabel(document.createElement("i"), "Biasa").innerHTML === "Biasa")
 }

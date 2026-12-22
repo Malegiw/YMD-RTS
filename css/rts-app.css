@@ -1,5 +1,5 @@
 /* YMD-RTS: tambahan di atas rts.css untuk aplikasi tersendiri — tab Tersimpan (register pasal proyek), data proyek laporan, tombol simpan pasal. */
-.top .nav { flex: 1; }
+.top .nav { display: none; }                                    /* YMD-RTS tidak punya menu; tombol kepala rata kanan */
 .rt-btn.on { color: var(--color-cta-ink); background: var(--color-cta); border-color: var(--color-cta); }
 .rt-btn.on:hover:not(:disabled) { background: var(--color-cta-2); }
 
