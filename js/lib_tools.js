@@ -74,3 +74,38 @@ export function ago(t, now = Date.now(), L = (id) => id) {
   if (d < 7) return L(`${d} hari lalu`, `${d} days ago`)
   return new Date(t).toLocaleDateString(L("id-ID", "en-GB"), { day: "numeric", month: "short" })
 }
+
+// ---------------------------------------------------------------- ikon disiplin
+// Ikon dipilih dari nama disiplin (Indonesia/Inggris) lalu dari kode pada nomor dokumen. Disiplin tambahan pengguna hanya menyimpan
+// nama & kode, jadi ikon selalu diturunkan (tidak ada bidang baru di penyimpanan atau paket sinkron). Urutan aturan = prioritas.
+const DISC_ICONS = [
+  ["found", /\b(civil|sipil)/, ["civ", "ci", "cvl"]],
+  ["frame", /\b(struct|struktur|steel)/, ["str", "st", "sts", "stl"]],
+  ["pipeline", /\b(pipeline|pipa ?salur|flow ?line|jalur pipa)/, ["pl", "ppl", "plf", "fl"]],
+  ["piping", /\b(piping|perpipaan|pipa)/, ["pip", "pp", "pi", "ppg"]],
+  ["process", /\b(process|proses|chemical|kimia|facilit)/, ["prs", "pcs", "pro", "pr", "chm"]],
+  ["cog", /\b(mech|mekan|static equip|rotat|equipment|peralatan)/, ["mec", "mek", "me", "mch", "mc", "rot", "eq"]],
+  ["elec", /\b(elect|elekt|listrik|power)/, ["el", "ele", "elc", "elk", "ee", "pwr", "e"]],
+  ["gauge", /\b(instr|control|kontrol|automat|otomasi)/, ["in", "ins", "inst", "ic", "ica", "i"]],
+  ["shield", /\b(hse|k3|safety|keselamatan|security|keamanan)/, ["hse", "hs", "sf", "k3", "sec"]],
+  ["flame", /\b(fire|kebakaran|pemadam)/, ["fp", "fpr", "fps"]],
+  ["signal", /\b(telecom|telekom|communication|komunikasi|telco)/, ["tc", "tel", "tlc", "com"]],
+  ["building", /\b(archit|arsitek|building|gedung|bangunan)/, ["ar", "arc", "ach", "bld"]],
+  ["soil", /\b(geotech|geoteknik|soil|tanah)/, ["geo", "gt", "gtk"]],
+  ["brush", /\b(coat\w*|paint\w*|cat|corros\w*|korosi|cathodic)\b/, ["cp", "ct", "cor", "crs"]],
+  ["leaf", /\b(environ|lingkungan)/, ["env", "lh"]],
+  ["compass", /\b(survey|survei|geomat|pemetaan)/, ["sv", "sur", "svy"]],
+  ["tank", /\b(tank|tangki)/, ["tk", "tnk"]],
+  ["check", /\b(quality|qa|qc|qaqc|inspect\w*|inspeksi)\b/, ["qa", "qc", "qaqc"]],
+  ["drain", /\b(drain|hydraul|hidrolik|water|air bersih)/, ["dr", "wtr"]],
+]
+/** Nama ikon (js/icons.js) untuk disiplin { id, lab, sub, name, codes }: nama dulu, lalu kode; "Lainnya" = map, tak dikenal = kisi. */
+export function discIcon(d) {
+  if (!d) return "group"
+  if (d.id === DISC_OTHER) return "project"
+  const name = fold([...(Array.isArray(d.lab) ? d.lab : []), d.name || "", Array.isArray(d.sub) && !d.custom ? d.sub.join(" ") : ""].join(" "))
+  for (const [ic, re] of DISC_ICONS) if (re.test(name)) return ic
+  const codes = (Array.isArray(d.codes) ? d.codes : []).map((c) => fold(c))
+  for (const [ic, , cs] of DISC_ICONS) if (codes.some((c) => cs.includes(c))) return ic
+  return "group"
+}

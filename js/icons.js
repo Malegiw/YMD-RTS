@@ -88,6 +88,17 @@ const P = {
   unfoldAll: '<path d="m8 7.5 4-4 4 4"/><path d="m8 16.5 4 4 4-4"/><path d="M4.5 12h15"/>',
   tiles: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/>',
   rows: '<rect x="4" y="4.5" width="16" height="6" rx="1.2"/><rect x="4" y="13.5" width="16" height="6" rx="1.2"/>',
+  // ikon disiplin (dipilih otomatis dari nama & kode disiplin, js/lib_tools.js discIcon)
+  cog: '<path d="M9.9 5.2 10.4 2.8h3.2l.5 2.4 1.2.5 2.1-1.3 2.2 2.2-1.3 2.1.5 1.2 2.4.5v3.2l-2.4.5-.5 1.2 1.3 2.1-2.2 2.2-2.1-1.3-1.2.5-.5 2.4h-3.2l-.5-2.4-1.2-.5-2.1 1.3-2.2-2.2 1.3-2.1-.5-1.2-2.4-.5v-3.2l2.4-.5.5-1.2-1.3-2.1 2.2-2.2 2.1 1.3z"/><circle cx="12" cy="12" r="3"/>',
+  process: '<rect x="8.5" y="2.5" width="7" height="19" rx="3.5"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h7"/><path d="M2.5 12.5h6M15.5 5.5h6M15.5 18.5h6"/>',
+  piping: '<path d="M3 7.5h7.5a6 6 0 0 1 6 6V21"/><path d="M3 13.5h6.5a1 1 0 0 1 1 1V21"/><path d="M3 5.5v10M8.5 21h10"/>',
+  pipeline: '<path d="M2.5 12H8M16 12h5.5"/><path d="M8 8.5v7l8-7v7z"/><path d="M12 12V5.5M9.5 5.5h5"/>',
+  elec: '<path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z"/>',
+  gauge: '<path d="M3.5 16a8.5 8.5 0 1 1 17 0"/><path d="m12 16 4-5"/><circle cx="12" cy="16" r="1.3"/><path d="M3.5 20h17"/><path d="M12 7.5v1.5M6 10.5l1 .9M18 10.5l-1 .9"/>',
+  shield: '<path d="M12 3 19 5.8v5.7c0 4.4-2.9 7.6-7 9-4.1-1.4-7-4.6-7-9V5.8z"/><path d="m8.8 12 2.3 2.3 4.2-4.3"/>',
+  signal: '<path d="M12 10v11M9 21h6"/><circle cx="12" cy="8" r="1.6"/><path d="M8.6 4.6a4.8 4.8 0 0 0 0 6.8M15.4 4.6a4.8 4.8 0 0 1 0 6.8M5.8 2a8.6 8.6 0 0 0 0 12M18.2 2a8.6 8.6 0 0 1 0 12"/>',
+  brush: '<rect x="3.5" y="3.5" width="13.5" height="5.5" rx="1.3"/><path d="M17 6.2h3.5v5.3H11.5v3"/><rect x="10" y="14.5" width="3" height="7" rx="1"/>',
+  leaf: '<path d="M5 20c0-9 5.5-15.5 15-15.5C20 14 14 19.5 5.5 19.5"/><path d="M5 20 13.5 11.5"/>',
   print: '<path d="M7 9.5v-6h10v6"/><path d="M7 16.5H3.5v-7h17v7H17"/><path d="M7 13.5h10v7H7z"/>',
 }
 // emoji lama → nama ikon

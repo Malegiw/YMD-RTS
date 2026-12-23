@@ -605,3 +605,12 @@ mark.rt-val[role=button]:focus-visible { outline: 2px solid var(--color-focus); 
 }
 @media (prefers-reduced-motion: reduce) { .rt-fold-c .ico, .rt-th img { transition: none; } }
 @media print { .rt-ltools, .rt-lnote, .rt-star, .rt-attn, .rt-recent, .rt-lpanels { display: none !important; } .rt-fold-b[hidden] { display: block; } }
+
+/* ikon disiplin & jenis: di saringan Disiplin/Jenis, pengelola disiplin (dengan pratinjau saat menambah), dan judul kelompok hasil */
+.rt-scope .rt-segb .ico { width: 16px; height: 16px; }
+.rt-dico { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--color-paper-2); border: 1px solid var(--color-rule-2); color: var(--color-ink); }
+.rt-dico .ico { width: 18px; height: 18px; }
+.rt-dadd .rt-dico.pv { width: 44px; height: 44px; align-self: stretch; height: auto; min-height: 44px; }
+.rt-dadd .rt-dico.pv .ico { width: 20px; height: 20px; }
+.rt-gico { flex: none; display: grid; place-items: center; color: var(--color-ink); }
+.rt-gico .ico { width: 16px; height: 16px; }
