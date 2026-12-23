@@ -13,10 +13,12 @@ import * as store from "./rts_store.js"
 import { openPdf, shareFile } from "./rts_viewer.js"
 import { toast as stackToast, armSlide, storageMeter, stackedBars, play } from "./bencho.js"
 import { figure } from "./figure.js"
+import { libIssues, libMatch, libCmp, SORTS, recentDocs, pruneSeen, isFav, withFav, ago } from "./lib_tools.js"
+import { thumbUrl, thumbCached, pruneThumbs, delThumb } from "./rts_thumbs.js"
 
 const KEY = "ymdrts.state.v1"
 const APPN = "Code Finding"                                        // nama app di paket sinkron (hanya label "dari …" di perangkat lain)
-const DEF = () => ({ pins: {}, recent: [], q: "", doc: "", tab: "cari", pf: "all", view: "rel", cat: "all", disc: "all", saved: [], proj: {} })
+const DEF = () => ({ pins: {}, recent: [], q: "", doc: "", tab: "cari", pf: "all", view: "rel", cat: "all", disc: "all", saved: [], proj: {}, lib: { view: "list", sort: "no", fold: {} }, seen: {} })
 const loadSt = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); return { ...DEF(), ...(o || {}) } } catch (e) { return DEF() } }
 const saveSt = (S) => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { /* tanpa penyimpanan */ } }
 export const rtsPins = () => loadSt().pins
@@ -28,6 +30,7 @@ let DOCS = null                // cache selama app terbuka
 const IXS = new Map()          // indeks pencarian per jenis dokumen ("all", "spec", "proc", …)
 let SCOPE = "all", SCOPE_D = "all", MULTI_D = false   // jenis & disiplin terpilih; MULTI_D = ada lebih dari satu disiplin berisi dokumen (dipakai docLine untuk penanda)
 let FILES = new Set()          // id dokumen yang berkas aslinya tersimpan
+let FINFO = new Map()          // id → { at, size } berkas asli (tanda sampul halaman pertama)
 const fileCache = new Map()    // berkas asli yang sudah dibaca (agar Bagikan bisa langsung dari ketukan)
 let keyHandler = null          // pintasan papan ketik (dilepas saat tab dipasang ulang)
 const kb = (n) => (n > 1048576 ? `${nf(n / 1048576, 1)} MB` : `${nf(n / 1024, 0)} kB`)
@@ -169,6 +172,7 @@ export function mountRts(box, ctx) {
     tab = id; S.tab = id; saveSt(S)
     for (const t of TABS) { const on = t.id === id; tabBtn[t.id].classList.toggle("on", on); tabBtn[t.id].setAttribute("aria-selected", on); tabBtn[t.id].tabIndex = on ? 0 : -1; panels[t.id].hidden = !on }
     bento.hidden = id !== "cari"; srH.hidden = id === "cari"
+    if (id === "pustaka" && libStale && DOCS) drawLib()
     moveInd()
     placeExp()
     syncScope()
@@ -185,7 +189,8 @@ export function mountRts(box, ctx) {
   async function loadDocs(force) {
     if (DOCS && !force) return DOCS
     try { DOCS = (await store.listDocs()).sort((a, b) => fold(a.docNo).localeCompare(fold(b.docNo))) } catch (e) { DOCS = []; DOCS.err = e.message }
-    try { FILES = await store.fileIds() } catch (e) { FILES = new Set() }
+    try { FINFO = await store.fileInfo(); FILES = new Set(FINFO.keys()) } catch (e) { FINFO = new Map(); FILES = new Set() }
+    pruneThumbs(new Set(DOCS.map((d) => d.id)))                       // sampul dokumen yang sudah dihapus dibuang
     // jenis & disiplin dikenali otomatis (nomor dokumen / judul / nama berkas) untuk dokumen yang tidak diatur manual; perubahan disimpan
     const dl = store.allDiscs(), dirty = []
     for (const d of DOCS) {
@@ -281,8 +286,8 @@ export function mountRts(box, ctx) {
     return w
   }
   // kelola disiplin: daftar (bawaan + tambahan) dan formulir tambah (nama + kode pada nomor dokumen)
-  function discMgr() {
-    const dl = store.allDiscs(), cnt = discCounts(false), wrap = el("section", "rt-dmgr")
+  function discMgr(bare) {
+    const dl = store.allDiscs(), cnt = discCounts(false), wrap = el(bare ? "div" : "section", bare ? "rt-dmgr bare" : "rt-dmgr")
     const hd = el("div", "rt-ph"); hd.append(el("h2", null, L("Disiplin", "Disciplines")), el("small", null, L("tambah disiplin baru di sini", "add new disciplines here")))
     const grp = el("div", "rt-group")
     dl.forEach((d) => {
@@ -321,7 +326,8 @@ export function mountRts(box, ctx) {
       const n = (DOCS || []).filter((x) => discId(x) === id).length
       toast(`✓ ${name}${codes.length ? " (" + codes.map((c) => c.toUpperCase()).join(", ") + ")" : ""}: ${n} ${L("dokumen cocok", "documents matched")}${skipped.length ? ` · ${L("dilewati", "skipped")}: ${skipped.join(", ")}` : ""}`)
     }
-    wrap.append(hd, grp, f, el("p", "dz-note", L("Kode dibaca dari nomor dokumen, mis. CIV pada PHR-CIV-PRC-104841. Dokumen yang cocok masuk ke disiplin ini otomatis; kode SP / PRC dipakai untuk jenis dokumen sehingga tidak bisa jadi kode disiplin. Disiplin tersimpan di perangkat ini dan ikut paket .zip/.json.", "Codes are read from the document number, e.g. CIV in PHR-CIV-PRC-104841. Matching documents join the discipline automatically; SP / PRC are used for document types and cannot be discipline codes. Disciplines are stored on this device and travel with the .zip/.json pack.")))
+    if (!bare) wrap.append(hd)
+    wrap.append(grp, f, el("p", "dz-note", L("Kode dibaca dari nomor dokumen, mis. CIV pada PHR-CIV-PRC-104841. Dokumen yang cocok masuk ke disiplin ini otomatis; kode SP / PRC dipakai untuk jenis dokumen sehingga tidak bisa jadi kode disiplin. Disiplin tersimpan di perangkat ini dan ikut paket .zip/.json.", "Codes are read from the document number, e.g. CIV in PHR-CIV-PRC-104841. Matching documents join the discipline automatically; SP / PRC are used for document types and cannot be discipline codes. Disciplines are stored on this device and travel with the .zip/.json pack.")))
     return wrap
   }
   // berkas asli: dibaca lebih dulu (saat baris/pasal dibuka) supaya Bagikan dipanggil langsung dari ketukan
@@ -330,6 +336,7 @@ export function mountRts(box, ctx) {
     store.getFile(id).then((f) => { if (!f) return; fileCache.set(id, f); if (fileCache.size > 6) fileCache.delete(fileCache.keys().next().value) }).catch(() => null)
   }
   async function openOriginal(doc, sec, groups) {
+    seenDoc(doc)
     const f = fileCache.get(doc.id) || (FILES.has(doc.id) ? await store.getFile(doc.id).catch(() => null) : null)
     if (!f) { toast(L("Berkas asli dokumen ini tidak tersimpan (mis. diimpor dari paket .json). Impor PDF yang sama di Pustaka: berkasnya dilampirkan ke dokumen ini.", "This document's original file is not stored (e.g. imported from a .json pack). Import the same PDF in the Library to attach it.")); return }
     if (doc.type === "pdf") openPdf({ blob: f.blob, name: f.name || doc.fileName, type: f.type || "application/pdf", title: `${doc.docNo}${docTitle(doc) ? " · " + docTitle(doc) : ""}`, page: sec ? sec.page : 1, groups: groups || null, heading: sec ? sec.title : "" })
@@ -480,80 +487,309 @@ export function mountRts(box, ctx) {
     chartGrown = true
     return ch
   }
+  // ---------------------------------------------------------------- Pustaka: sampul, ikon, kelompok yang bisa diciutkan, daftar / kisi, saring, favorit
+  const LIB = () => (S.lib && typeof S.lib === "object" ? S.lib : (S.lib = { view: "list", sort: "no", fold: {} }))
+  let libQ = "", libIssue = "", libStale = false          // saring & masalah yang sedang ditampilkan (tidak disimpan)
+  const isFolded = (key, def) => { const f = LIB().fold || {}; return key in f ? !!f[key] : !!def }
+  const setFolded = (key, v) => { const l = LIB(); l.fold = { ...(l.fold || {}), [key]: v ? 1 : 0 }; saveSt(S) }
+  // bagian yang bisa diciutkan: tombol kepala (chevron, ikon/penanda, judul, ringkasan) + isi yang dibangun saat pertama dibuka
+  let fid = 0
+  function foldSec(key, o) {
+    const w = el("section", "rt-fold" + (o.cls ? " " + o.cls : "")), bid = "rt-fb-" + (++fid)
+    const h = el("button", "rt-fold-h"); h.type = "button"; h.setAttribute("aria-controls", bid)
+    const c = el("span", "rt-fold-c"); c.append(ico("chevR")); h.append(c)
+    if (o.icon) { const i = el("span", "rt-fold-i"); i.append(ico(o.icon)); h.append(i) }
+    if (o.lead) h.append(o.lead)
+    const t = el("span", "rt-fold-t"); t.append(el("b", null, o.title)); if (o.sub) t.append(el("small", null, o.sub))
+    const meta = el("span", "rt-fold-m", o.meta || "")
+    h.append(t, meta)
+    const b = el("div", "rt-fold-b"); b.id = bid
+    let built = false
+    const paint = (open) => { w.classList.toggle("open", open); h.setAttribute("aria-expanded", String(open)); b.hidden = !open; if (open && !built) { built = true; o.body(b) } }
+    paint(!!o.force || !isFolded(key, o.closed))
+    h.onclick = () => { const open = b.hidden; if (!o.force) setFolded(key, !open); paint(open); if (open && o.onOpen) o.onOpen() }
+    w.append(h, b)
+    Object.assign(w, { meta, key, paint, isOpen: () => !b.hidden })
+    return w
+  }
+  // sampul: halaman pertama PDF asli (js/rts_thumbs.js), dibuat saat terlihat; tanpa PDF → ikon jenis berkas
+  const TYPE_ICO = { pdf: "filepdf", docx: "report", xlsx: "sheet", csv: "sheet", txt: "report", md: "report", json: "report" }
+  let thumbIO = null
+  function thumb(d, size) {
+    const t = el("span", "rt-th " + size + " t-" + d.type); t.setAttribute("aria-hidden", "true")
+    const ph = el("span", "rt-th-ph"); ph.append(ico(TYPE_ICO[d.type] || "report"), el("small", null, String(d.type || "").toUpperCase()))
+    t.append(ph)
+    const info = FINFO.get(d.id)
+    if (d.type !== "pdf" || !info) return t
+    const sig = `${info.at}:${info.size}`
+    const show = (u) => { if (!u || !t.isConnected && t._gone) return; const im = new Image(); im.alt = ""; im.decoding = "async"; im.onload = () => t.classList.add("img"); im.src = u; t.append(im) }
+    const c = thumbCached(d.id, sig)
+    if (c) { show(c); return t }
+    t._load = () => thumbUrl(d.id, sig, async () => (fileCache.get(d.id) || (await store.getFile(d.id).catch(() => null)))?.blob || null, () => t.isConnected).then(show)
+    if (!self.IntersectionObserver) { setTimeout(t._load, 0); return t }
+    thumbIO ||= new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { thumbIO.unobserve(e.target); e.target._load && e.target._load() } }, { rootMargin: "240px" })
+    requestAnimationFrame(() => thumbIO.observe(t))
+    return t
+  }
+  // dokumen terakhir dibuka: dicatat saat pasal / halaman / detail dokumen dibuka (hanya di perangkat ini)
+  function seenDoc(d) {
+    if (!d) return
+    S.seen = pruneSeen({ ...(S.seen || {}), [d.id]: Date.now() }, DOCS || [d]); saveSt(S)
+    if (tab !== "pustaka") libStale = true
+  }
+  // bintang favorit: bidang tags dokumen (ikut paket sinkron .zip/.json ke perangkat lain)
+  function starBtn(d, k) {
+    const b = el("button", "rt-star"); b.type = "button"
+    const on = isFav(d), lab = on ? L("Hapus dari favorit", "Remove from favourites") : L("Jadikan favorit", "Add to favourites")
+    b.append(ico(on ? "starOn" : "star")); b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", `${lab}: ${d.docNo}`); b.title = lab
+    b.onclick = async (e) => {
+      e.preventDefault(); e.stopPropagation()
+      const y0 = b.getBoundingClientRect().top
+      d.tags = withFav(d.tags, !on); d.upd = Date.now()
+      await store.putDoc(d).catch(() => null)
+      play(on ? "toss" : "glint")
+      drawLib()
+      // jaga posisi: bintang yang sama tetap di bawah jari walau kelompok Favorit bertambah/berkurang
+      const nb = libBox.querySelector(`[data-k="${CSS.escape(k)}"] .rt-star`)
+      if (nb) { scrollBy(0, nb.getBoundingClientRect().top - y0); nb.focus({ preventScroll: true }) }
+    }
+    return b
+  }
+  // ringkasan satu dokumen: halaman, pasal, ukuran, lalu penanda masalah dengan ikon
+  function docMeta(d) {
+    const m = el("small", "rt-dmeta")
+    m.append(el("span", null, `${d.pages} ${L("hal.", "pp.")} · ${d.secs.length} ${L("pasal", "clauses")}${d.size ? " · " + kb(d.size) : ""}`))
+    const flag = (icon, txt) => { const f = el("span", "rt-flag"); f.append(ico(icon), el("span", null, txt)); m.append(f) }
+    if (d.warn === "scan") flag("scan", L("pindaian, tanpa teks", "scanned, no text"))
+    if (["pdf", "docx", "xlsx"].includes(d.type) && !FILES.has(d.id)) flag("clip", L("tanpa berkas asli", "no original file"))
+    return m
+  }
+  // isi detail dokumen (baris terbuka di Daftar, atau panel saat kartu Kisi diketuk): aksi, ubah judul/jenis, daftar pasal
+  function docBody(d, done = () => {}) {
+    const acts = el("div", "rt-acts")
+    const bFind = btn("rt-btn pri", L("Cari di dokumen ini", "Search this document"), "search")
+    bFind.onclick = () => { seenDoc(d); S.doc = d.id; saveSt(S); done(); drawSearch(); setTab("cari", true); if (qInput) qInput.focus() }
+    const bOpen = origBtn(d, null, null)
+    const bRen = btn("rt-btn", L("Ubah judul / jenis", "Edit title / type"), "edit")
+    const ren = el("form", "rt-ren"); ren.hidden = true
+    const ri = el("input"); ri.type = "text"; ri.value = docTitle(d); ri.placeholder = L("Judul dokumen", "Document title"); ri.setAttribute("aria-label", L("Judul dokumen", "Document title"))
+    const dsel = el("select"); dsel.setAttribute("aria-label", L("Disiplin", "Discipline"))
+    dsel.append(new Option(`${L("Otomatis", "Automatic")} (${L(...discLab(detectDiscipline(d.docNo, ri.value || d.title, d.fileName, store.allDiscs()), store.allDiscs()))})`, "auto"), ...store.allDiscs().map((x) => new Option(L(...x.lab), x.id)), new Option(L("Lainnya", "Other"), DISC_OTHER))
+    dsel.value = d.discManual ? discId(d) : "auto"
+    const rsel = el("select"); rsel.setAttribute("aria-label", L("Jenis dokumen", "Document type"))
+    rsel.append(new Option(`${L("Otomatis", "Automatic")} (${L(...catLab(detectCategory(d.docNo, ri.value || d.title, d.fileName)))})`, "auto"), ...CATS.map((c) => new Option(L(...c.lab), c.id)), new Option(L("Lainnya", "Other"), CAT_OTHER))
+    rsel.value = d.catManual ? catId(d) : "auto"
+    const rs = btn("rt-btn pri", L("Simpan", "Save"), "check"); rs.type = "submit"
+    const rc = btn("rt-btn", L("Batal", "Cancel")); rc.onclick = () => { ren.hidden = true }
+    ren.append(ri, dsel, rsel, rs, rc)
+    bRen.onclick = () => { ren.hidden = !ren.hidden; if (!ren.hidden) { ri.focus(); ri.select() } }
+    ren.onsubmit = async (e) => {
+      e.preventDefault(); const v = ri.value.trim(); if (!v) return
+      if (v !== docTitle(d)) { d.title = v; d.titleManual = true }
+      if (rsel.value === "auto") { delete d.catManual; d.cat = detectCategory(d.docNo, d.title, d.fileName) } else { d.cat = rsel.value; d.catManual = true }
+      if (dsel.value === "auto") { delete d.discManual; d.disc = detectDiscipline(d.docNo, d.title, d.fileName, store.allDiscs()) } else { d.disc = dsel.value; d.discManual = true }
+      d.upd = Date.now(); await store.putDoc(d); IXS.clear(); await loadDocs(true); done(); drawAll(); toast(`✓ ${d.docNo}: ${L(...discLab(discId(d), store.allDiscs()))} · ${L(...catLab(catId(d)))}`)
+    }
+    const bDel = btn("rt-btn danger", L("Hapus", "Delete"), "trash")
+    armSlide(bDel, { label: L("Geser untuk menghapus", "Slide to delete"), doneLabel: L("Dihapus", "Deleted"), onConfirm: async () => {
+      const f = await store.getFile(d.id).catch(() => null)
+      await store.delDoc(d.id); delThumb(d.id).catch(() => null); if (S.doc === d.id) { S.doc = ""; saveSt(S) } await loadDocs(true); done(); drawAll()
+      toast(`${L("Dihapus", "Deleted")}: ${d.docNo}`, async () => { d.upd = Date.now(); await store.putDoc(d); if (f) await store.putFile(d.id, f.blob, f.name, f.type).catch(() => null); await loadDocs(true); drawAll() })
+    } })
+    acts.append(...[bFind, bOpen, bRen, bDel].filter(Boolean))
+    const heads = d.secs.filter((s) => s.title && !(s.part > 1)).slice(0, 400)
+    const toc = el("ol", "rt-toc")
+    const fil = el("input", "rt-tocf"); fil.type = "search"; fil.placeholder = L(`Saring ${heads.length} pasal`, `Filter ${heads.length} clauses`); fil.setAttribute("aria-label", L("Saring pasal", "Filter clauses")); fil.autocapitalize = "off"
+    heads.forEach((s) => { const li = el("li"); const a = el("button", "rt-toc-a"); a.type = "button"; a.append(el("b", null, s.no || "•"), el("span", null, s.title), el("small", null, `${L("hal.", "p.")} ${s.page}`)); a.onclick = () => openSection(d, s); li.dataset.f = fold(`${s.no} ${s.title}`); li.append(a); toc.append(li) })
+    fil.oninput = () => { const q = fold(fil.value.trim()); toc.querySelectorAll("li").forEach((li) => { li.hidden = q && !li.dataset.f.includes(q) }) }
+    const inner = el("div", "rt-doc-b"); inner.append(acts, ren)
+    if (heads.length) inner.append(fil, toc)
+    else inner.append(el("p", "dz-note", d.warn === "scan" ? L("Tidak ada teks yang terbaca: PDF ini hasil pindai. Jalankan OCR di komputer, lalu impor ulang.", "No readable text: this PDF is a scan. Run OCR on a computer, then import it again.") : L("Belum ada judul pasal yang dikenali di dokumen ini.", "No clause headings recognised in this document yet.")))
+    return inner
+  }
+  // panel detail dokumen (kartu Kisi, Terakhir dibuka)
+  function openDoc(d) {
+    seenDoc(d); prefetch(d.id)
+    const pan = openPanel(false, `${L(...discLab(discId(d), store.allDiscs()))} · ${L(...catLab(catId(d)))}`, `${d.docNo}${d.rev ? " · Rev." + d.rev : ""}`, docTitle(d) || d.fileName || "")
+    const b = el("div", "rt-pan-b plain"), top = el("div", "rt-dtop")
+    const tx = el("div", "rt-dtop-tx"); tx.append(docMeta(d))
+    if (d.fileName) tx.append(el("small", "rt-dfile", d.fileName))
+    top.append(thumb(d, "md"), tx, starBtn(d, "pan|" + d.id))
+    b.append(top, docBody(d, killSheet))
+    pan.append(b)
+  }
+  // baris Daftar (detail terbuka di tempat) atau kartu Kisi (buka panel)
+  function docRow(d, k) {
+    const row = el("details", "rt-doc"); row.dataset.k = k; row.open = openDocs.has(k)
+    row.addEventListener("toggle", () => {
+      if (row.open) { openDocs.add(k); prefetch(d.id); seenDoc(d); if (!row._b) { row._b = docBody(d); row.append(row._b) } } else openDocs.delete(k)
+    })
+    const sm = el("summary"), tx = el("span", "rt-doc-tx")
+    tx.append(el("b", null, d.docNo + (d.rev ? ` · Rev.${d.rev}` : "")), el("span", null, docTitle(d) || d.fileName || "–"), docMeta(d))
+    const chev = el("span", "rt-chev"); chev.append(ico("chevR"))
+    sm.append(thumb(d, "sm"), tx, starBtn(d, k), chev)
+    row.append(sm)
+    if (row.open) { row._b = docBody(d); row.append(row._b) }
+    return row
+  }
+  function docCard(d, k) {
+    const c = el("div", "rt-card"); c.dataset.k = k
+    const o = el("button", "rt-card-o"); o.type = "button"; o.setAttribute("aria-label", `${d.docNo}${d.rev ? " Rev." + d.rev : ""}, ${docTitle(d) || d.fileName || ""}`)
+    const tx = el("span", "rt-card-tx")
+    tx.append(el("b", null, d.docNo + (d.rev ? ` · Rev.${d.rev}` : "")), el("span", null, docTitle(d) || d.fileName || "–"), docMeta(d))
+    o.append(thumb(d, "lg"), tx)
+    o.onclick = () => openDoc(d)
+    c.append(o, starBtn(d, k))
+    return c
+  }
+  function docList(arr, pre) {
+    const grid = LIB().view === "grid", box = el("div", grid ? "rt-grid" : "rt-docs")
+    arr.forEach((d) => box.append(grid ? docCard(d, pre + "|" + d.id) : docRow(d, pre + "|" + d.id)))
+    return box
+  }
+  const ISSUE = {
+    scan: { icon: "scan", t: (n) => L(`${n} PDF hasil pindai tanpa teks`, `${n} scanned PDF${n > 1 ? "s" : ""} without text`), d: () => L("Tidak bisa dicari. Jalankan OCR di komputer, lalu impor ulang.", "Not searchable. Run OCR on a computer, then import again.") },
+    dup: { icon: "revs", t: (n) => L(`${n} nomor dokumen punya beberapa revisi`, `${n} document number${n > 1 ? "s have" : " has"} several revisions`), d: () => L("Pastikan revisi yang berlaku; hapus revisi lama bila tidak dipakai lagi.", "Check which revision governs; delete old ones you no longer use.") },
+    orig: { icon: "clip", t: (n) => L(`${n} dokumen tanpa berkas asli`, `${n} document${n > 1 ? "s" : ""} without the original file`), d: () => L("Halaman PDF-nya tidak bisa dibuka. Impor PDF yang sama untuk melampirkannya.", "Their PDF pages cannot be opened. Import the same PDF to attach it.") },
+    disc: { icon: "project", t: (n) => L(`${n} dokumen belum berdisiplin`, `${n} document${n > 1 ? "s" : ""} without a discipline`), d: () => L("Tetapkan sekaligus di kelompok Lainnya, atau tambah disiplin dengan kodenya.", "Assign them at once in the Other group, or add a discipline with its code.") },
+  }
+  const DISC_ICO = (id) => (id === "civil" ? "found" : id === DISC_OTHER ? "project" : "group")
+  const CAT_ICO = { spec: "report", proc: "checklist", [CAT_OTHER]: "book" }
+
   function drawLib() {
+    libStale = false
     libBox.textContent = ""
     const all = DOCS || [], docs = scopeDocs(), nSec = docs.reduce((a, d) => a + d.secs.length, 0)
     const head = el("div", "rt-ph")
     head.append(el("h2", null, L("Pustaka dokumen", "Document library")), el("small", null, docs.length ? `${docs.length} ${L("dokumen", docs.length === 1 ? "document" : "documents")} · ${nSec} ${L("pasal", nSec === 1 ? "clause" : "clauses")}` : L("belum ada dokumen", "no documents yet")))
     libBox.append(head, makeDrop(!all.length))
-    // meter penyimpanan (bencho Context meter): berkas asli · teks & pasal · app offline & lainnya; dihitung async lalu menggantikan slot
-    const lk = el("small", "rt-lockn"); lk.append(ico("lock"), el("span", null, L("Disimpan hanya di perangkat ini (IndexedDB), tidak diunggah. Repo app publik, jadi isi RTS sengaja tidak dibundel.", "Stored only on this device (IndexedDB), never uploaded. The app repo is public, so RTS content is deliberately not bundled.")))
-    const slot = el("div", "rt-meter-slot")
-    libBox.append(slot, lk)
-    drawMeter(slot, all)
     if (DOCS && DOCS.err) libBox.append(el("div", "err", DOCS.err))
-    if (!all.length) { libBox.append(discMgr()); return }
-    libBox.append(libChart(all))
-    // dikelompokkan per disiplin (Civil, …, Lainnya), di dalamnya per jenis (Specification, Procedure, Lainnya), lalu urut nomor dokumen
-    const dorder = [...store.allDiscs().map((x) => x.id), DISC_OTHER], corder = [...CATS.map((c) => c.id), CAT_OTHER]
-    const ox = (arr, v) => { const k = arr.indexOf(v); return k < 0 ? arr.length : k }
-    const nD = {}, nDC = {}; docs.forEach((d) => { nD[discId(d)] = (nD[discId(d)] || 0) + 1; const k = discId(d) + "|" + catId(d); nDC[k] = (nDC[k] || 0) + 1 })
-    let curD = null, curC = null, list = null
-    docs.slice().sort((a, b) => ox(dorder, discId(a)) - ox(dorder, discId(b)) || ox(corder, catId(a)) - ox(corder, catId(b)) || fold(a.docNo).localeCompare(fold(b.docNo))).forEach((d) => {
-      if (discId(d) !== curD) { curD = discId(d); curC = null; libBox.append(discHead(curD, nD[curD], docs.filter((x) => discId(x) === curD))) }
-      if (catId(d) !== curC) { curC = catId(d); const n = nDC[curD + "|" + curC]; libBox.append(catHead(curC, `${n} ${L("dokumen", n === 1 ? "document" : "documents")}`)); list = el("div", "rt-docs"); libBox.append(list) }
-      const row = el("details", "rt-doc"); row.open = openDocs.has(d.id)
-      row.addEventListener("toggle", () => { if (row.open) { openDocs.add(d.id); prefetch(d.id) } else openDocs.delete(d.id) })
-      const sm = el("summary")
-      const tx = el("span", "rt-doc-tx")
-      tx.append(el("b", null, d.docNo + (d.rev ? ` · Rev.${d.rev}` : "")), el("span", null, docTitle(d) || d.fileName || "–"), el("small", null, `${d.pages} ${L("hal.", "pp.")} · ${d.secs.length} ${L("pasal", "clauses")}${d.size ? " · " + kb(d.size) : ""}${FILES.has(d.id) || !["pdf", "docx", "xlsx"].includes(d.type) ? "" : " · " + L("tanpa berkas asli", "no original file")}${d.warn === "scan" ? " · ⚠︎ " + L("scan, teks kosong", "scanned, no text") : ""}`))
-      const chev = el("span", "rt-chev"); chev.append(ico("chevR"))
-      sm.append(el("span", "rt-type t-" + d.type, d.type.toUpperCase()), tx, chev)
-      row.append(sm)
-      const acts = el("div", "rt-acts")
-      const bFind = btn("rt-btn pri", L("Cari di dokumen ini", "Search this document"), "search")
-      bFind.onclick = () => { S.doc = d.id; saveSt(S); drawSearch(); setTab("cari", true); if (qInput) qInput.focus() }
-      const bOpen = origBtn(d, null, null)
-      // ubah judul / jenis dokumen (bila deteksi otomatis keliru)
-      const bRen = btn("rt-btn", L("Ubah judul / jenis", "Edit title / type"), "edit")
-      const ren = el("form", "rt-ren"); ren.hidden = true
-      const ri = el("input"); ri.type = "text"; ri.value = docTitle(d); ri.placeholder = L("Judul dokumen", "Document title"); ri.setAttribute("aria-label", L("Judul dokumen", "Document title"))
-      const dsel = el("select"); dsel.setAttribute("aria-label", L("Disiplin", "Discipline"))
-      dsel.append(new Option(`${L("Otomatis", "Automatic")} (${L(...discLab(detectDiscipline(d.docNo, ri.value || d.title, d.fileName, store.allDiscs()), store.allDiscs()))})`, "auto"), ...store.allDiscs().map((x) => new Option(L(...x.lab), x.id)), new Option(L("Lainnya", "Other"), DISC_OTHER))
-      dsel.value = d.discManual ? discId(d) : "auto"
-      const rsel = el("select"); rsel.setAttribute("aria-label", L("Jenis dokumen", "Document type"))
-      rsel.append(new Option(`${L("Otomatis", "Automatic")} (${L(...catLab(detectCategory(d.docNo, ri.value || d.title, d.fileName)))})`, "auto"), ...CATS.map((c) => new Option(L(...c.lab), c.id)), new Option(L("Lainnya", "Other"), CAT_OTHER))
-      rsel.value = d.catManual ? catId(d) : "auto"
-      const rs = btn("rt-btn pri", L("Simpan", "Save"), "check"); rs.type = "submit"
-      const rc = btn("rt-btn", L("Batal", "Cancel")); rc.onclick = () => { ren.hidden = true }
-      ren.append(ri, dsel, rsel, rs, rc)
-      bRen.onclick = () => { ren.hidden = !ren.hidden; if (!ren.hidden) { ri.focus(); ri.select() } }
-      ren.onsubmit = async (e) => {
-        e.preventDefault(); const v = ri.value.trim(); if (!v) return
-        if (v !== docTitle(d)) { d.title = v; d.titleManual = true }
-        if (rsel.value === "auto") { delete d.catManual; d.cat = detectCategory(d.docNo, d.title, d.fileName) } else { d.cat = rsel.value; d.catManual = true }
-        if (dsel.value === "auto") { delete d.discManual; d.disc = detectDiscipline(d.docNo, d.title, d.fileName, store.allDiscs()) } else { d.disc = dsel.value; d.discManual = true }
-        d.upd = Date.now(); await store.putDoc(d); IXS.clear(); await loadDocs(true); drawAll(); toast(`✓ ${d.docNo}: ${L(...discLab(discId(d), store.allDiscs()))} · ${L(...catLab(catId(d)))}`)
+    const panels = el("div", "rt-lpanels")
+    if (!all.length) {
+      libBox.append(panels)
+      panels.append(storePanel(all), foldSec("discs", { icon: "group", title: L("Disiplin", "Disciplines"), meta: `${store.allDiscs().length}`, body: (b) => b.append(discMgr(true)) }))
+      return
+    }
+    // 1. masalah lebih dulu: hanya yang ada, tiap baris menyaring daftar ke dokumen itu
+    const issues = libIssues(docs, (id) => FILES.has(id))
+    if (libIssue && !issues.some((x) => x.id === libIssue)) libIssue = ""
+    if (issues.length) {
+      libBox.append(foldSec("attn", { cls: "rt-attn", icon: "warn", title: L("Perlu perhatian", "Needs attention"), meta: String(issues.reduce((a, x) => a + x.n, 0)), body: (b) => {
+        for (const x of issues) {
+          const r = el("div", "rt-attn-r" + (libIssue === x.id ? " on" : "")), ic = el("span", "rt-attn-i"); ic.append(ico(ISSUE[x.id].icon))
+          const tx = el("span", "rt-attn-tx"); tx.append(el("b", null, ISSUE[x.id].t(x.n)), el("small", null, ISSUE[x.id].d()))
+          const go = btn("rt-btn", libIssue === x.id ? L("Tampilkan semua", "Show all") : L("Tampilkan", "Show"))
+          go.setAttribute("aria-pressed", String(libIssue === x.id))
+          go.onclick = () => { libIssue = libIssue === x.id ? "" : x.id; drawLib(); libBox.querySelector(".rt-ltools")?.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" }) }
+          r.append(ic, tx, go); b.append(r)
+        }
+      } }))
+    }
+    // 2. alat: saring, urutkan, daftar / kisi, ciutkan semua
+    const tools = el("div", "rt-ltools")
+    const qw = el("label", "rt-lq"), q = el("input"); q.type = "search"; q.value = libQ; q.placeholder = L("Saring nomor atau judul", "Filter by number or title"); q.setAttribute("aria-label", L("Saring pustaka", "Filter library")); q.autocapitalize = "off"; q.enterKeyHint = "search"
+    qw.append(ico("search"), q)
+    const sort = el("select", "rt-lsort"); sort.setAttribute("aria-label", L("Urutkan", "Sort"))
+    sort.append(new Option(L("Urut nomor", "By number"), "no"), new Option(L("Urut judul", "By title"), "title"), new Option(L("Terbaru diimpor", "Newest first"), "new"), new Option(L("Ukuran terbesar", "Largest first"), "size"))
+    sort.value = SORTS.includes(LIB().sort) ? LIB().sort : "no"
+    sort.onchange = () => { LIB().sort = sort.value; saveSt(S); drawList() }
+    const view = el("div", "rt-seg rt-lview"); view.setAttribute("role", "group"); view.setAttribute("aria-label", L("Tampilan", "View"))
+    for (const [id, icon, lab] of [["list", "rows", L("Daftar", "List")], ["grid", "tiles", L("Kisi", "Grid")]]) {
+      const b = btn("rt-segb" + (LIB().view === id ? " on" : ""), lab, icon); b.setAttribute("aria-pressed", String(LIB().view === id)); b.setAttribute("aria-label", lab); b.title = lab
+      b.onclick = () => { if (LIB().view === id) return; LIB().view = id; saveSt(S); view.querySelectorAll(".rt-segb").forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)) }); jelly(b); drawList() }
+      view.append(b)
+    }
+    const fa = btn("rt-btn rt-foldall", "", "foldAll")
+    tools.append(qw, sort, view, fa)
+    const note = el("div", "rt-lnote"); note.setAttribute("role", "status")
+    const list = el("div", "rt-llist")
+    libBox.append(tools, note, list, panels)
+    q.oninput = () => { libQ = q.value; drawList() }
+    let groups = []
+    function paintFoldAll() {
+      const any = groups.some((g) => g.isOpen()), filtering = !!(libQ.trim() || libIssue)
+      fa.lastElementChild.textContent = any ? L("Ciutkan semua", "Collapse all") : L("Buka semua", "Expand all")
+      fa.setAttribute("aria-label", fa.lastElementChild.textContent)
+      fa.firstElementChild.replaceWith(ico(any ? "foldAll" : "unfoldAll"))
+      fa.disabled = filtering || !groups.length
+      fa.title = filtering ? L("Hapus saringan dulu", "Clear the filter first") : ""
+    }
+    // ciutkan / buka semua kelompok; membuka kelompok membangun sub-kelompoknya (masuk ke groups), jadi diulang sampai semua tersentuh
+    fa.onclick = () => {
+      const close = groups.some((g) => g.isOpen()), done = new Set()
+      for (let more = true; more;) { more = false; for (const g of [...groups]) { if (done.has(g)) continue; done.add(g); more = true; setFolded(g.key, close); g.paint(!close) } }
+      paintFoldAll()
+    }
+    // 3. daftar: Terakhir dibuka, Favorit, lalu per disiplin → per jenis
+    function drawList() {
+      list.textContent = ""; groups = []
+      const filtering = !!(libQ.trim() || libIssue), iss = libIssue ? issues.find((x) => x.id === libIssue) : null
+      const shown = docs.filter((d) => libMatch(d, libQ) && (!iss || iss.ids.has(d.id)))
+      const cmp = libCmp(LIB().sort, docTitle)
+      note.textContent = ""
+      if (filtering) {
+        const parts = []
+        if (iss) parts.push(ISSUE[iss.id].t(iss.n))
+        if (libQ.trim()) parts.push(`“${libQ.trim()}”`)
+        note.append(el("span", null, `${L("Menampilkan", "Showing")} ${shown.length} ${L("dari", "of")} ${docs.length}: ${parts.join(" · ")}`))
+        const clr = btn("rt-link", L("Hapus saringan", "Clear filter"), "close")
+        clr.onclick = () => { libQ = ""; libIssue = ""; q.value = ""; drawLib() }
+        note.append(clr)
       }
-      const bDel = btn("rt-btn danger", L("Hapus", "Delete"), "trash")
-      armSlide(bDel, { label: L("Geser untuk menghapus", "Slide to delete"), doneLabel: L("Dihapus", "Deleted"), onConfirm: async () => {
-        const f = await store.getFile(d.id).catch(() => null)
-        await store.delDoc(d.id); if (S.doc === d.id) { S.doc = ""; saveSt(S) } await loadDocs(true); drawAll()
-        toast(`${L("Dihapus", "Deleted")}: ${d.docNo}`, async () => { d.upd = Date.now(); await store.putDoc(d); if (f) await store.putFile(d.id, f.blob, f.name, f.type).catch(() => null); await loadDocs(true); drawAll() })
-      } })
-      acts.append(...[bFind, bOpen, bRen, bDel].filter(Boolean))
-      // daftar pasal dengan penyaring
-      const heads = d.secs.filter((s) => s.title && !(s.part > 1)).slice(0, 400)
-      const toc = el("ol", "rt-toc")
-      const fil = el("input", "rt-tocf"); fil.type = "search"; fil.placeholder = L(`Saring ${heads.length} pasal…`, `Filter ${heads.length} clauses…`); fil.autocapitalize = "off"
-      heads.forEach((s) => { const li = el("li"); const a = el("button", "rt-toc-a"); a.type = "button"; a.append(el("b", null, s.no || "•"), el("span", null, s.title), el("small", null, `${L("hal.", "p.")} ${s.page}`)); a.onclick = () => openSection(d, s); li.dataset.f = fold(`${s.no} ${s.title}`); li.append(a); toc.append(li) })
-      fil.oninput = () => { const q = fold(fil.value.trim()); toc.querySelectorAll("li").forEach((li) => { li.hidden = q && !li.dataset.f.includes(q) }) }
-      const inner = el("div", "rt-doc-b"); inner.append(acts, ren)
-      if (heads.length) inner.append(fil, toc)
-      row.append(inner)
-      list.append(row)
-    })
-    libBox.append(discMgr())
+      const track = (g) => { groups.push(g); g.querySelector(".rt-fold-h").addEventListener("click", paintFoldAll); return g }
+      if (!filtering) {
+        const rec = recentDocs(docs, S.seen, 6)
+        if (rec.length) list.append(track(foldSec("recent", { cls: "rt-recent", icon: "history", title: L("Terakhir dibuka", "Recently opened"), meta: String(rec.length), body: (b) => {
+          const strip = el("div", "rt-rstrip")
+          rec.forEach((d) => { const r = el("button", "rt-rc"); r.type = "button"; r.setAttribute("aria-label", `${d.docNo}, ${docTitle(d)}`); const tx = el("span", "rt-rc-tx"); tx.append(el("b", null, d.docNo), el("small", null, ago(S.seen[d.id], Date.now(), L))); r.append(thumb(d, "xs"), tx); r.onclick = () => openDoc(d); strip.append(r) })
+          b.append(strip)
+        } })))
+      }
+      const favs = shown.filter(isFav).sort(cmp)
+      if (favs.length) list.append(track(foldSec("fav", { cls: "rt-favg", icon: "starOn", title: L("Favorit", "Favourites"), sub: L("ditandai bintang, ikut paket sinkron", "starred, travels with the sync pack"), meta: String(favs.length), force: filtering, body: (b) => b.append(docList(favs, "fav")) })))
+      if (!shown.length) { list.append(el("p", "rt-lempty", L("Tidak ada dokumen yang cocok dengan saringan ini.", "No documents match this filter."))); paintFoldAll(); return }
+      const dorder = [...store.allDiscs().map((x) => x.id), DISC_OTHER], corder = [...CATS.map((c) => c.id), CAT_OTHER]
+      for (const dId of dorder) {
+        const inD = shown.filter((d) => discId(d) === dId)
+        if (!inD.length) continue
+        const dd = store.allDiscs().find((x) => x.id === dId)
+        const lead = discChip(dId, true)
+        list.append(track(foldSec("d:" + dId, { cls: "rt-dgroup", icon: DISC_ICO(dId), lead, title: dd ? L(...dd.sub) : L("Belum dikelompokkan", "Not classified yet"), meta: `${inD.length} ${L("dokumen", inD.length === 1 ? "document" : "documents")}`, force: filtering, body: (b) => {
+          if (dId === DISC_OTHER) b.append(discHead(dId, inD.length, inD).querySelector(".rt-bulk"))
+          for (const cId of corder) {
+            const inC = inD.filter((d) => catId(d) === cId).sort(cmp)
+            if (!inC.length) continue
+            const c = CATS.find((x) => x.id === cId)
+            const g = track(foldSec(`c:${dId}|${cId}`, { cls: "rt-cgroup", icon: CAT_ICO[cId] || "book", lead: catChip(cId, true), title: c ? L(...c.sub) : L("Jenis belum dikenali", "Type not recognised"), meta: String(inC.length), force: filtering, body: (bb) => bb.append(docList(inC, `${dId}|${cId}`)) }))
+            b.append(g)
+          }
+          paintFoldAll()
+        } })))
+      }
+      paintFoldAll()
+    }
+    drawList()
+    // 4. panel pelengkap, tertutup bawaan: penyimpanan & komposisi, disiplin, sinkron
+    const sy = S.sync || {}
+    const when = (t) => new Date(t).toLocaleString(L("id-ID", "en-GB"), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+    panels.append(storePanel(all),
+      foldSec("discs", { icon: "group", title: L("Disiplin", "Disciplines"), sub: L("kode disiplin pada nomor dokumen", "discipline codes in document numbers"), meta: String(store.allDiscs().length), closed: true, body: (b) => b.append(discMgr(true)) }),
+      foldSec("sync", { icon: "upload", title: L("Sinkron ke perangkat lain", "Sync to another device"), sub: sy.out || sy.in ? `${L("terakhir", "last")}: ${when(Math.max(sy.out || 0, sy.in || 0))}` : L("manual, lewat AirDrop / File", "manual, via AirDrop / Files"), closed: true, body: (b) => syncBody(b, all, docs) }))
+  }
+  // penyimpanan di perangkat (meter) + komposisi pustaka (grafik), tertutup bawaan; ringkasan ukuran tampil di kepalanya
+  function storePanel(all) {
+    const f = foldSec("store", { icon: "chart", title: L("Penyimpanan & komposisi", "Storage & makeup"), sub: L("hanya di perangkat ini", "on this device only"), closed: true, body: (b) => {
+      const lk = el("small", "rt-lockn"); lk.append(ico("lock"), el("span", null, L("Disimpan hanya di perangkat ini (IndexedDB), tidak diunggah. Repo app publik, jadi isi RTS sengaja tidak dibundel.", "Stored only on this device (IndexedDB), never uploaded. The app repo is public, so RTS content is deliberately not bundled.")))
+      const slot = el("div", "rt-meter-slot")
+      b.append(slot, lk)
+      drawMeter(slot, all)
+      if (all.length) b.append(libChart(all))
+    } })
+    store.usage().then((u) => { if (u && u.usage != null && f.isConnected) f.meta.textContent = kbg(u.usage) }).catch(() => null)
+    return f
+  }
+  // isi panel Sinkron: paket .zip (dokumen + PDF + keadaan), paket .json, hapus semua
+  function syncBody(box, all, docs) {
     const tools = el("div", "rt-acts rt-libtools")
     // paket sinkron (.zip): dokumen + PDF asli + parameter, pasal tersimpan, catatan & data proyek. Dibuat dulu, lalu ketuk sekali lagi untuk
     // AirDrop / Simpan ke File (share sheet butuh ketukan baru). Teks & keadaan selalu lengkap; PDF bisa "baru saja" (masuk setelah ekspor terakhir).
@@ -599,8 +835,7 @@ export function mountRts(box, ctx) {
     tools.append(bZip, bPack, bClr)
     const info = el("p", "rt-syncinfo")
     if (sy.out || sy.in) info.textContent = `${L("Sinkron terakhir", "Last sync")}: ${[sy.out ? `${L("ekspor", "export")} ${when(sy.out)}` : "", sy.in ? `${L("impor", "import")} ${when(sy.in)}${sy.inFrom ? ` (${L("dari", "from")} ${sy.inFrom})` : ""}` : ""].filter(Boolean).join(" · ")}`
-    const sh = el("div", "rt-ph rt-synch"); sh.append(el("h2", null, L("Sinkron ke perangkat lain", "Sync to another device")), el("small", null, L("manual, lewat AirDrop / File", "manual, via AirDrop / Files")))
-    libBox.append(sh, syncSeg, tools, info, el("p", "dz-note", L("Ekspor paket sinkron di perangkat ini, kirim lewat AirDrop atau Simpan ke File, lalu impor berkas .zip itu di perangkat lain (iPad lain, YMD-CAL, atau Code Finding). Dokumen, PDF, parameter, pasal tersimpan, catatan & data proyek digabung: yang lebih baru menang, hapusan ikut. Lakukan dua arah agar kedua perangkat sama. Paket .json: sama, tanpa PDF.", "Export a sync pack on this device, send it by AirDrop or Save to Files, then import that .zip on the other device (another iPad, YMD-CAL or Code Finding). Documents, PDFs, parameters, saved clauses, notes and project data are merged: newer wins, deletions carry over. Do it both ways to make both devices match. The .json pack does the same without PDFs.")))
+    box.append(syncSeg, tools, info, el("p", "dz-note", L("Ekspor paket sinkron di perangkat ini, kirim lewat AirDrop atau Simpan ke File, lalu impor berkas .zip itu di perangkat lain (iPad lain, YMD-CAL, atau Code Finding). Dokumen, PDF, parameter, pasal tersimpan, catatan & data proyek digabung: yang lebih baru menang, hapusan ikut. Favorit (bintang) ikut bersama dokumennya. Lakukan dua arah agar kedua perangkat sama. Paket .json: sama, tanpa PDF.", "Export a sync pack on this device, send it by AirDrop or Save to Files, then import that .zip on the other device (another iPad, YMD-CAL or Code Finding). Documents, PDFs, parameters, saved clauses, notes and project data are merged: newer wins, deletions carry over. Favourites (stars) travel with their documents. Do it both ways to make both devices match. The .json pack does the same without PDFs.")))
   }
 
   // ---------------------------------------------------------------- tampilan teks bersorot
@@ -668,6 +903,7 @@ export function mountRts(box, ctx) {
   // pasal berikut/sebelumnya dalam dokumen yang sama
   const headsOf = (doc) => doc.secs.filter((s) => !(s.part > 1))
   function openSection(doc, sec, groups, pinFor) {
+    seenDoc(doc)
     const heads = headsOf(doc)
     let hi = heads.indexOf(sec)
     if (hi < 0) hi = heads.reduce((best, s, i) => (s.no === sec.no && s.title === sec.title && s.page <= sec.page ? i : best), -1)
