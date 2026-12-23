@@ -8,12 +8,12 @@ import { L, lang, nf, AUTHOR } from "./core.js"
 import { el, sv, exportBar, reveal } from "./ui.js"
 import { ico } from "./icons.js"
 import { reduced, roll, jelly } from "./fx.js"
-import { buildIndex, search, findParam, PARAMS, PARAM_GROUPS, extractValues, parseQuery, termSpans, pinNumber, fold, isBoilerplate, detectDocMeta, CATS, CAT_OTHER, catLab, detectCategory, DISC_OTHER, discLab, detectDiscipline, normDiscCodes, discSlug } from "./rts.js"
+import { buildIndex, search, findParam, PARAMS, PARAM_GROUPS, extractValues, parseQuery, termSpans, pinNumber, fold, isBoilerplate, detectDocMeta, CATS, CAT_OTHER, catLab, detectCategory, DISC_OTHER, discLab, detectDiscipline, normDiscCodes, discSlug, makeDisc } from "./rts.js"
 import * as store from "./rts_store.js"
 import { openPdf, shareFile } from "./rts_viewer.js"
 import { toast as stackToast, armSlide, storageMeter, stackedBars, play } from "./bencho.js"
 import { figure } from "./figure.js"
-import { libIssues, libMatch, libCmp, SORTS, recentDocs, pruneSeen, isFav, withFav, ago } from "./lib_tools.js"
+import { libIssues, libMatch, libCmp, SORTS, recentDocs, pruneSeen, isFav, withFav, ago, discIcon } from "./lib_tools.js"
 import { thumbUrl, thumbCached, pruneThumbs, delThumb } from "./rts_thumbs.js"
 
 const KEY = "ymdrts.state.v1"
@@ -38,6 +38,9 @@ const refOf = (doc, sec) => `${doc.docNo}${doc.rev ? " Rev." + doc.rev : ""}${se
 // judul dokumen untuk tampilan: teks klasifikasi/kop ("Intended for internal use …") atau nomor dokumen diganti nama berkas
 const docTitle = (doc) => { const t = String(doc.title || "").trim(); if (t && t !== doc.docNo && !isBoilerplate(t)) return t; const f = String(doc.fileName || "").replace(/\.[^.]+$/, "").replace(/_/g, " ").trim(); return f && f !== doc.docNo ? f : "" }
 const catId = (d) => d.cat || CAT_OTHER
+// ikon disiplin (dari nama & kode, js/lib_tools.js) dan ikon jenis dokumen
+const DISC_ICO = (id) => discIcon(store.allDiscs().find((x) => x.id === id) || { id })
+const CAT_ICO = { spec: "report", proc: "checklist", [CAT_OTHER]: "book" }
 const discId = (d) => d.disc || DISC_OTHER
 // warna disiplin: urutan pada daftar (Civil = 0); "Lainnya" abu-abu
 const hueOf = (id) => { const i = store.allDiscs().findIndex((d) => d.id === id); return i < 0 ? "x" : i % 6 }
@@ -234,9 +237,9 @@ export function mountRts(box, ctx) {
     const ct = catCounts(false), dc = discCounts(), cc = catCounts(), dl = store.allDiscs()
     const row = (label, items, cur, cnt, tot, pick, none) => {
       const r = el("div", "rt-scope-r"), seg = el("div", "rt-seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", label)
-      items.forEach(([id, lab, dot]) => {
+      items.forEach(([id, lab, icon]) => {
         const b = btn("rt-segb" + (cur === id ? " on" : ""), null)
-        if (dot) b.append(el("span", "rt-dotc " + dot))
+        if (icon) b.append(ico(icon))
         b.append(el("span", null, lab), el("i", null, String(cnt[id] ?? 0)))
         b.setAttribute("aria-pressed", cur === id)
         b.disabled = id !== "all" && !tot[id]
@@ -246,8 +249,8 @@ export function mountRts(box, ctx) {
       })
       r.append(el("small", null, label), seg); scopeBox.append(r)
     }
-    row(L("Disiplin", "Discipline"), [["all", L("Semua", "All")], ...dl.map((d) => [d.id, L(...d.lab), "dh" + hueOf(d.id)]), ...(dt[DISC_OTHER] ? [[DISC_OTHER, L("Lainnya", "Other"), "dhx"]] : [])], S.disc, dc, dt, setDisc, L("Belum ada dokumen disiplin ini", "No documents in this discipline yet"))
-    row(L("Jenis", "Type"), [["all", L("Semua", "All")], ...CATS.map((c) => [c.id, L(...c.lab), "c-" + c.id]), ...(ct[CAT_OTHER] ? [[CAT_OTHER, L("Lainnya", "Other"), "c-other"]] : [])], S.cat, cc, ct, setCat, L("Belum ada dokumen jenis ini", "No documents of this type yet"))
+    row(L("Disiplin", "Discipline"), [["all", L("Semua", "All")], ...dl.map((d) => [d.id, L(...d.lab), discIcon(d)]), ...(dt[DISC_OTHER] ? [[DISC_OTHER, L("Lainnya", "Other"), DISC_ICO(DISC_OTHER)]] : [])], S.disc, dc, dt, setDisc, L("Belum ada dokumen disiplin ini", "No documents in this discipline yet"))
+    row(L("Jenis", "Type"), [["all", L("Semua", "All")], ...CATS.map((c) => [c.id, L(...c.lab), CAT_ICO[c.id]]), ...(ct[CAT_OTHER] ? [[CAT_OTHER, L("Lainnya", "Other"), CAT_ICO[CAT_OTHER]]] : [])], S.cat, cc, ct, setCat, L("Belum ada dokumen jenis ini", "No documents of this type yet"))
   }
   function applyScope(rowIx) {
     normScope(); shown = PAGE
@@ -259,7 +262,7 @@ export function mountRts(box, ctx) {
   // judul kelompok (Pustaka & hasil "Per dokumen"): disiplin dan/atau jenis
   function groupHead(dId, cId, text) {
     const c = cId && CATS.find((x) => x.id === cId), h = el("div", "rt-cgrp-h")
-    if (dId) h.append(discChip(dId, true))
+    if (dId) { const i = el("span", "rt-gico"); i.append(ico(DISC_ICO(dId))); h.append(i, discChip(dId, true)) }
     if (cId) h.append(catChip(cId, true))
     h.append(el("span", "rt-cgrp-t", c ? L(...c.sub) : cId ? L("Belum dikelompokkan · atur lewat Ubah judul / jenis", "Not classified yet · set it via Edit title / type") : ""), el("i", null, text))
     return h
@@ -292,7 +295,8 @@ export function mountRts(box, ctx) {
     const grp = el("div", "rt-group")
     dl.forEach((d) => {
       const r = el("div", "rt-drow")
-      r.append(el("span", "rt-dotc dh" + hueOf(d.id)), el("b", null, L(...d.lab)), el("span", "rt-dcodes", d.codes.length ? d.codes.map((c) => c.toUpperCase()).join(" · ") : L("tanpa kode", "no code")), el("small", null, `${cnt[d.id] || 0} ${L("dokumen", "docs")}`))
+      const di = el("span", "rt-dico"); di.append(ico(discIcon(d)))
+      r.append(di, el("b", null, L(...d.lab)), el("span", "rt-dcodes", d.codes.length ? d.codes.map((c) => c.toUpperCase()).join(" · ") : L("tanpa kode", "no code")), el("small", null, `${cnt[d.id] || 0} ${L("dokumen", "docs")}`))
       if (d.custom) {
         const del = btn("rt-link danger", L("hapus", "remove"), "trash")
         inlineConfirm(del, L("ketuk lagi", "tap again"), async () => {
@@ -314,7 +318,11 @@ export function mountRts(box, ctx) {
     const ni = el("input"); ni.type = "text"; ni.maxLength = 30; ni.placeholder = L("Nama disiplin, mis. Mechanical", "Discipline name, e.g. Mechanical"); ni.setAttribute("aria-label", L("Nama disiplin", "Discipline name"))
     const ci = el("input"); ci.type = "text"; ci.placeholder = L("Kode pada nomor dokumen, mis. MEC, ME", "Code in the document number, e.g. MEC, ME"); ci.setAttribute("aria-label", L("Kode disiplin", "Discipline code"))
     const add = btn("rt-btn pri", L("Tambah disiplin", "Add discipline"), "check"); add.type = "submit"
-    f.append(ni, ci, add)
+    // pratinjau ikon: dipilih otomatis dari nama & kode yang sedang diketik
+    const pv = el("span", "rt-dico pv"); pv.title = L("Ikon dipilih otomatis dari nama dan kode", "Icon picked automatically from the name and code")
+    const paintPv = () => { const ic = discIcon(makeDisc({ name: ni.value, codes: normDiscCodes(ci.value).codes })); if (pv.dataset.ic !== ic) { pv.dataset.ic = ic; pv.replaceChildren(ico(ic)) } }
+    ni.addEventListener("input", paintPv); ci.addEventListener("input", paintPv); paintPv()
+    f.append(pv, ni, ci, add)
     f.onsubmit = async (e) => {
       e.preventDefault()
       const name = ni.value.trim(), id = "d-" + discSlug(name)
@@ -653,8 +661,6 @@ export function mountRts(box, ctx) {
     orig: { icon: "clip", t: (n) => L(`${n} dokumen tanpa berkas asli`, `${n} document${n > 1 ? "s" : ""} without the original file`), d: () => L("Halaman PDF-nya tidak bisa dibuka. Impor PDF yang sama untuk melampirkannya.", "Their PDF pages cannot be opened. Import the same PDF to attach it.") },
     disc: { icon: "project", t: (n) => L(`${n} dokumen belum berdisiplin`, `${n} document${n > 1 ? "s" : ""} without a discipline`), d: () => L("Tetapkan sekaligus di kelompok Lainnya, atau tambah disiplin dengan kodenya.", "Assign them at once in the Other group, or add a discipline with its code.") },
   }
-  const DISC_ICO = (id) => (id === "civil" ? "found" : id === DISC_OTHER ? "project" : "group")
-  const CAT_ICO = { spec: "report", proc: "checklist", [CAT_OTHER]: "book" }
 
   function drawLib() {
     libStale = false
@@ -752,15 +758,16 @@ export function mountRts(box, ctx) {
       for (const dId of dorder) {
         const inD = shown.filter((d) => discId(d) === dId)
         if (!inD.length) continue
-        const dd = store.allDiscs().find((x) => x.id === dId)
-        const lead = discChip(dId, true)
-        list.append(track(foldSec("d:" + dId, { cls: "rt-dgroup", icon: DISC_ICO(dId), lead, title: dd ? L(...dd.sub) : L("Belum dikelompokkan", "Not classified yet"), meta: `${inD.length} ${L("dokumen", inD.length === 1 ? "document" : "documents")}`, force: filtering, body: (b) => {
+        // kepala disiplin: ikon + nama; keterangan = uraian (bawaan) atau kode pada nomor dokumen (tambahan pengguna)
+        const dd = store.allDiscs().find((x) => x.id === dId), codes = dd && dd.codes.length ? dd.codes.map((c) => c.toUpperCase()).join(", ") : ""
+        const dsub = !dd ? L("belum dikelompokkan", "not classified yet") : dd.custom ? (codes ? `${L("kode", "code")} ${codes}` : L("tanpa kode", "no code")) : L(...dd.sub)
+        list.append(track(foldSec("d:" + dId, { cls: "rt-dgroup", icon: DISC_ICO(dId), title: L(...discLab(dId, store.allDiscs())), sub: dsub, meta: `${inD.length} ${L("dokumen", inD.length === 1 ? "document" : "documents")}`, force: filtering, body: (b) => {
           if (dId === DISC_OTHER) b.append(discHead(dId, inD.length, inD).querySelector(".rt-bulk"))
           for (const cId of corder) {
             const inC = inD.filter((d) => catId(d) === cId).sort(cmp)
             if (!inC.length) continue
             const c = CATS.find((x) => x.id === cId)
-            const g = track(foldSec(`c:${dId}|${cId}`, { cls: "rt-cgroup", icon: CAT_ICO[cId] || "book", lead: catChip(cId, true), title: c ? L(...c.sub) : L("Jenis belum dikenali", "Type not recognised"), meta: String(inC.length), force: filtering, body: (bb) => bb.append(docList(inC, `${dId}|${cId}`)) }))
+            const g = track(foldSec(`c:${dId}|${cId}`, { cls: "rt-cgroup", icon: CAT_ICO[cId] || "book", title: L(...catLab(cId)), sub: c ? L(...c.sub) : L("jenis belum dikenali", "type not recognised"), meta: String(inC.length), force: filtering, body: (bb) => bb.append(docList(inC, `${dId}|${cId}`)) }))
             b.append(g)
           }
           paintFoldAll()

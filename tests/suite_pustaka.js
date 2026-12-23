@@ -1,6 +1,8 @@
 // Kelompok uji Pustaka (dokumen fiktif): masalah yang perlu perhatian, saring, urutkan, favorit (bidang tags), terakhir dibuka,
 // dan sampul halaman pertama PDF (js/rts_thumbs.js, IndexedDB "ymd-rts-thumbs"). Catatan sampul uji dihapus lagi di akhir; localStorage tidak disentuh.
-import { libIssues, libMatch, libCmp, recentDocs, pruneSeen, isFav, withFav, docKey, ago, FAV } from "../js/lib_tools.js"
+import { libIssues, libMatch, libCmp, recentDocs, pruneSeen, isFav, withFav, docKey, ago, FAV, discIcon } from "../js/lib_tools.js"
+import { DISCS, makeDisc } from "../js/rts.js"
+import { icoName } from "../js/icons.js"
 import { getThumb, putThumb, delThumb, pruneThumbs, renderThumb, thumbUrl } from "../js/rts_thumbs.js"
 import { reportPdf } from "../js/pdf.js"
 import { reportOf } from "../js/ui.js"
@@ -37,6 +39,16 @@ export async function run({ check }) {
   truthy("terakhir dibuka: catatan dokumen terhapus dibuang dan dibatasi", Object.keys(ps).join() === "c")
   const now = Date.UTC(2026, 11, 23, 12), Lid = (id) => id, Len = (id, en) => en
   truthy("waktu relatif dua bahasa", ago(now - 20000, now, Lid) === "baru saja" && ago(now - 5 * 60000, now, Lid) === "5 menit lalu" && ago(now - 3 * 3600000, now, Len) === "3 h ago" && ago(now - 26 * 3600000, now, Lid) === "kemarin")
+
+  // ikon disiplin: dari nama (ID/EN) lalu kode; semua nama ikon ada di set ikon
+  const di = (name, codes = []) => discIcon(makeDisc({ name, codes }))
+  const pairs = [["Mechanical", "cog"], ["Mekanikal", "cog"], ["Process", "process"], ["Proses", "process"], ["Piping", "piping"], ["Perpipaan", "piping"], ["Pipeline", "pipeline"], ["Pipa salur", "pipeline"],
+    ["Electrical", "elec"], ["Listrik", "elec"], ["Instrumentation", "gauge"], ["Instrument & Control", "gauge"], ["Structural", "frame"], ["Struktur baja", "frame"], ["HSE", "shield"], ["Fire Protection", "flame"],
+    ["Telecommunication", "signal"], ["Architecture", "building"], ["Geotechnical", "soil"], ["Coating", "brush"], ["Corrosion", "brush"], ["Environment", "leaf"], ["Survey", "compass"], ["Tankage", "tank"], ["QA/QC", "check"], ["Drainage", "drain"]]
+  const bad = pairs.filter(([n, ic]) => di(n) !== ic).map(([n, ic]) => `${n}: ${di(n)} ≠ ${ic}`)
+  truthy("ikon disiplin dari nama (Indonesia & Inggris)", !bad.length, bad.join("; "))
+  truthy("ikon disiplin: Civil bawaan, Lainnya = map, tak dikenal = kisi, dari kode bila nama tidak dikenali", discIcon(DISCS[0]) === "found" && discIcon({ id: "other" }) === "project" && di("Disiplin X") === "group" && di("Disiplin X", ["ele"]) === "elec" && di("Disiplin Y", ["MEC"]) === "cog" && di("Pipeline Mechanical") === "pipeline" && discIcon(null) === "group")
+  truthy("ikon disiplin: semua hasil ada di set ikon", [...pairs.map(([n]) => di(n)), "found", "project", "group"].every((n) => icoName(n) === n))
 
   // ---------------------------------------------------------------- sampul halaman pertama (IndexedDB terpisah; catatan uji dibuang lagi)
   const ID1 = "__uji_sampul_1", ID2 = "__uji_sampul_2"
