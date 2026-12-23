@@ -78,6 +78,16 @@ const P = {
   answer: '<path d="M4 6h16M4 18h10"/><rect x="3.5" y="9.5" width="17" height="5" rx="1.5"/><path d="M6.5 12h8"/>',
   sheet: '<path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19"/><path d="M9 11h7v6.5H9zM9 14.25h7M12.5 11v6.5"/>',
   filepdf: '<path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19"/><path d="M9 11.5h7M9 14.5h7M9 17.5h4"/>',
+  // Pustaka: favorit, daftar periksa (Procedure), klip (berkas asli), pindai, revisi, ciutkan/buka semua, kisi
+  starOn: '<path d="m12 4 2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z" fill="currentColor"/>',
+  checklist: '<path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.3 1.3L7.2 5M3.5 12l1.3 1.3L7.2 11M3.5 18l1.3 1.3L7.2 17"/>',
+  clip: '<path d="M16.5 8 9.6 14.9a2 2 0 0 1-2.9-2.8l7.6-7.6a3.6 3.6 0 0 1 5.1 5.1l-8.2 8.2a5.2 5.2 0 0 1-7.3-7.3L11 3.3"/>',
+  scan: '<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/>',
+  revs: '<path d="M9 3h7.5L20 6.5V17H9z"/><path d="M16.5 3v3.5H20"/><path d="M6 7v14h10"/>',
+  foldAll: '<path d="m8 3.5 4 4 4-4"/><path d="m8 20.5 4-4 4 4"/><path d="M4.5 12h15"/>',
+  unfoldAll: '<path d="m8 7.5 4-4 4 4"/><path d="m8 16.5 4 4 4-4"/><path d="M4.5 12h15"/>',
+  tiles: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/>',
+  rows: '<rect x="4" y="4.5" width="16" height="6" rx="1.2"/><rect x="4" y="13.5" width="16" height="6" rx="1.2"/>',
   print: '<path d="M7 9.5v-6h10v6"/><path d="M7 16.5H3.5v-7h17v7H17"/><path d="M7 13.5h10v7H7z"/>',
 }
 // emoji lama → nama ikon

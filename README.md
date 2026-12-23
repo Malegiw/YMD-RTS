@@ -13,7 +13,7 @@ App ini berdiri sendiri, terpisah dari kalkulator **YMD-CAL**. Mesin pencarinya 
 | **Cari** | Kotak cari ada tepat di bawah tab; begitu diketik, hasil tampil langsung di bawahnya dan ringkasan mundur. Tanya bebas dalam bahasa Indonesia atau Inggris (sinonim ID ↔ EN). Hasil menunjuk ke dokumen, pasal, dan halaman. Jawaban singkat di atas, saringan disiplin dan jenis dokumen, kelompok per dokumen. Ketuk nilai bergaris bawah (mis. 28 MPa) untuk menetapkannya sebagai nilai RTS sebuah parameter. |
 | **Parameter** | 31 parameter kunci (mutu beton, selimut, tanah, baja, angin, gempa, dan lain-lain) dengan usulan nilai otomatis dari dokumen. Nilai yang ditetapkan disematkan beserta sumbernya. |
 | **Tersimpan** | Pasal penting yang disimpan dari panel pasal ("Simpan pasal"). Tiap pasal bisa diberi catatan, diurutkan, disalin dengan referensi, dan dibuka kembali. Data proyek (nama, klien, nomor dokumen, revisi, disiapkan, diperiksa) dipakai di kepala laporan. |
-| **Pustaka** | Impor dokumen RTS sekaligus banyak: **PDF, DOCX, XLSX, TXT**, folder yang di-zip, atau paket **.zip/.json** dari perangkat lain. Atur disiplin, jenis, dan revisi; sinkron manual ke perangkat lain lewat paket .zip. |
+| **Pustaka** | Impor dokumen RTS sekaligus banyak: **PDF, DOCX, XLSX, TXT**, folder yang di-zip, atau paket **.zip/.json** dari perangkat lain. Tiap dokumen bersampul **halaman pertama PDF-nya** (atau ikon jenis berkas). Tampilan **Daftar** atau **Kisi**; **saring** nomor/judul dan **urutkan** (nomor, judul, terbaru diimpor, ukuran). Kelompok disiplin → jenis dan panel pelengkap **bisa diciutkan** (diingat di perangkat), dengan tombol *Ciutkan semua / Buka semua*. **Perlu perhatian** di paling atas: PDF hasil pindai tanpa teks, nomor dokumen dengan beberapa revisi, dokumen tanpa berkas asli, dan yang belum berdisiplin; *Tampilkan* menyaring daftar ke dokumen itu. **Favorit** (bintang, ikut paket sinkron) dan **Terakhir dibuka**. Atur disiplin, jenis, dan revisi; sinkron manual ke perangkat lain lewat paket .zip. |
 
 **Ekspor ringkasan** (tab Parameter dan Tersimpan): **Excel (.xlsx)**, **PDF**, dan **Cetak**. Isinya register pasal tersimpan, parameter yang disematkan, daftar dokumen di perangkat, dan catatan. Nama berkas: `Code-Finding_Ringkasan_<proyek>_<tanggal>`.
 
@@ -52,8 +52,9 @@ Setelah dibuka sekali, app bisa dipakai sepenuhnya offline. Saat ada versi baru,
 
 | Data | Tempat |
 |---|---|
-| Dokumen RTS dan indeksnya | IndexedDB `ymd-rts-app` |
-| Parameter, pasal tersimpan, catatan, data proyek, waktu sinkron | localStorage `ymdrts.state.v1` |
+| Dokumen RTS dan indeksnya | IndexedDB `ymd-rts-app` (favorit = tanda `fav` di bidang `tags` dokumen, jadi ikut paket sinkron) |
+| Sampul halaman pertama PDF | IndexedDB `ymd-rts-thumbs` (turunan, dibuat ulang bila hilang; sampul dokumen yang dihapus ikut dibuang) |
+| Parameter, pasal tersimpan, catatan, data proyek, waktu sinkron, tampilan Pustaka (daftar/kisi, urutan, kelompok yang diciutkan), dokumen terakhir dibuka | localStorage `ymdrts.state.v1` (tampilan Pustaka & terakhir dibuka tidak ikut paket sinkron) |
 | Daftar disiplin | localStorage `ymdrts.discs.v1` |
 | Jejak dokumen yang dihapus (untuk sinkron) | localStorage `ymdrts.deleted.v1` |
 | Bahasa dan tema | localStorage `ymdrts.lang`, `ymdrts.theme`, `ymdrts.skin` |
@@ -114,6 +115,8 @@ js/cmdk.js              palet perintah ⌘K (dialog bawaan, ARIA combobox, skor 
 js/rts_ui.js            tampilan: Cari, Parameter, Tersimpan, Pustaka, ringkasan ekspor
 js/rts.js               mesin RTS (fungsi murni): sinonim, nilai teknis, pemecah pasal, indeks BM25, parameter
 js/rts_store.js         IndexedDB + impor PDF/DOCX/XLSX/TXT, paket JSON & paket sinkron ZIP (tulis/baca ZIP, penggabungan & jejak hapus)
+js/rts_thumbs.js        sampul halaman pertama PDF (pdf.js → JPEG 240 px), IndexedDB ymd-rts-thumbs, antrean satu per satu saat terlihat
+js/lib_tools.js         logika Pustaka tanpa DOM: perlu perhatian, saring, urutkan, favorit, terakhir dibuka
 js/rts_viewer.js        penampil halaman PDF
 js/ui.js, js/core.js    bantu tampilan, ekspor (Excel/PDF/Cetak), bahasa, format angka
 js/pdf.js, js/xlsx.js   penulis PDF dan XLSX tanpa pustaka luar
@@ -135,7 +138,7 @@ python3 -m http.server 8620
 ```
 
 - App: `http://127.0.0.1:8620/`
-- Uji: `http://127.0.0.1:8620/tests/run.html` (mesin RTS, paket ZIP, penggabungan sinkron, ekspor, blok bencho, figur Hairline; harus semua lolos)
+- Uji: `http://127.0.0.1:8620/tests/run.html` (mesin RTS, paket ZIP, penggabungan sinkron, ekspor, blok bencho, figur Hairline, Pustaka & sampul PDF; harus semua lolos)
 - `?nosw` di alamat mematikan service worker dan menghapus cache `ymd-rts-*` (untuk pengembangan).
 
 Setelah mengubah berkas app, perbarui daftar cache:
